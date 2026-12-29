@@ -2,7 +2,7 @@
 
 A decentralized exchange on QMS Testnet that follows each trade until the network can no longer reverse it.
 
-**App:** https://swapenta.pages.dev
+**App:** https://swapenta.com
 
 > Independent project, not affiliated with QMS Network. Not independently audited. Testnet only: tokens here have no value.
 

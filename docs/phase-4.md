@@ -23,7 +23,7 @@ In a phone-sized browser with a mock wallet, on a local fork of the live testnet
 
 ## Live on QMS Testnet
 
-https://swapenta.pages.dev, used from the MetaMask app on an iPhone. Test token contracts are verified on QMSScan (kit `0xD79d548465882CB323d8916A9366aD5880968D72`).
+https://swapenta.com, used from the MetaMask app on an iPhone. Test token contracts are verified on QMSScan (kit `0xD79d548465882CB323d8916A9366aD5880968D72`).
 
 First live swaps, all from the owner's wallet:
 
