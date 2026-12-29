@@ -1,0 +1,100 @@
+"use client";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
+import type { Address, Hex } from "viem";
+import { useConnection, usePublicClient } from "wagmi";
+import { decodeLogs, pricesIn, summarize } from "@repo/lib/activity.mjs";
+import { useBlocks, usePools, type Pool } from "./data";
+import { amount } from "./format";
+import { chain, contracts, decimalsOf, explorerApi, kit, tokenAt, unit } from "./network";
+import { recent } from "./recent";
+
+type RawLog = { address: Address; blockNumber: Hex; timeStamp: Hex; logIndex: Hex; transactionHash: Hex; data: Hex; topics: (Hex | null)[] };
+type RawTx = { hash: Hex; to: string; blockNumber: string; timeStamp: string; isError: string; methodId: string };
+export type PoolEvent = { type: "Mint" | "Burn" | "Swap" | "ProtocolFeeCollected"; pool: Pool; block: number; time: number; index: number; hash: Hex; tokenIn: string; amountIn: bigint };
+
+/** The public RPC only searches 100 blocks at a time, so history comes from the network's explorer. */
+async function ask<T>(params: Record<string, string>): Promise<T[]> {
+  const response = await fetch(`${explorerApi}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`Explorer answered ${response.status}`);
+  const { result } = await response.json();
+  return Array.isArray(result) ? result : []; // "nothing found" comes back as text
+}
+
+const PAGE = 1_000;
+async function poolLogs(address: Address): Promise<RawLog[]> {
+  const all: RawLog[] = [];
+  for (let fromBlock = "0"; all.length < 50 * PAGE; ) {
+    const page = await ask<RawLog>({ module: "logs", action: "getLogs", address, fromBlock, toBlock: "latest" });
+    all.push(...page);
+    const next = page.length ? String(Number(page[page.length - 1].blockNumber)) : fromBlock;
+    if (page.length < PAGE || next === fromBlock) break;
+    fromBlock = next; // repeats one block; duplicates are dropped when decoding
+  }
+  return all;
+}
+
+export function usePoolEvents() {
+  const pools = usePools();
+  const addresses = pools.data?.map((p) => p.address).join();
+  return useQuery({
+    queryKey: ["events", chain.id, addresses],
+    enabled: Boolean(pools.data),
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const logs = await Promise.all(pools.data!.map((p) => poolLogs(p.address)));
+      return decodeLogs(logs.flat(), pools.data!) as PoolEvent[];
+    },
+  });
+}
+
+export function usePrices(): Record<string, number> {
+  const { data } = usePools();
+  return useMemo(() => (unit && data ? pricesIn(unit.address, data, decimalsOf) : {}), [data]);
+}
+
+export type HistoryItem = { hash: Hex; title: string; time: number; state: "waiting" | "failed" | "executed" | "final" };
+
+const say = (parts: { token: string; amount: bigint }[], join: string) =>
+  parts.map(({ token, amount: value }) => `${amount(value, tokenAt(token)?.decimals ?? 18)} ${tokenAt(token)?.symbol ?? "?"}`).join(join);
+
+export function useHistory() {
+  const { address: user } = useConnection();
+  const client = usePublicClient();
+  const events = usePoolEvents();
+  const blocks = useBlocks();
+  const query = useQuery({
+    queryKey: ["history", chain.id, user, events.dataUpdatedAt],
+    enabled: Boolean(user && events.data),
+    placeholderData: (previous) => previous,
+    queryFn: async () => {
+      const txs = await ask<RawTx>({ module: "account", action: "txlist", address: user!, sort: "desc", page: "1", offset: "200" });
+      const router = contracts.SwapentaRouter.toLowerCase();
+      const items = txs.flatMap((tx) => {
+        const to = tx.to?.toLowerCase();
+        const base = { hash: tx.hash, time: Number(tx.timeStamp), block: Number(tx.blockNumber), failed: tx.isError === "1" };
+        if (to === router) {
+          const found = summarize(events.data!.filter((e) => e.hash === tx.hash)) as { kind: string; parts: { token: string; amount: bigint }[] } | null;
+          if (!found) return base.failed ? [{ ...base, title: "Trade or liquidity change" }] : [];
+          const title = found.kind === "swap" ? `Swapped ${say(found.parts, " for ")}` : `${found.kind === "add" ? "Added" : "Removed"} ${say(found.parts, " and ")}`;
+          return [{ ...base, title }];
+        }
+        if (kit && to === kit.address.toLowerCase()) return [{ ...base, title: tx.methodId === "0x4e71d92d" ? "Got test tokens" : "Opened the first pools" }];
+        return [];
+      });
+      const known = new Set(txs.map((t) => t.hash));
+      const local = await Promise.all(
+        recent(user).filter((r) => !known.has(r.hash)).map(async (r) => {
+          const receipt = await client!.getTransactionReceipt({ hash: r.hash }).catch(() => null);
+          return { hash: r.hash, title: r.title, time: r.time, block: receipt ? Number(receipt.blockNumber) : Infinity, failed: receipt?.status === "reverted" };
+        }),
+      );
+      return [...local, ...items].sort((a, b) => b.time - a.time);
+    },
+  });
+  const final = Number(blocks.data?.final ?? 0);
+  const items = query.data?.map(({ hash, title, time, block, failed }): HistoryItem => ({
+    hash, title, time, state: failed ? "failed" : block === Infinity ? "waiting" : block <= final ? "final" : "executed",
+  }));
+  return { items, isError: query.isError || events.isError, isPending: !items };
+}

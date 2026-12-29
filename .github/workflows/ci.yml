@@ -1,0 +1,22 @@
+name: ci
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+      - run: npm ci
+      - run: npm ci && forge fmt --check && forge build && forge test
+        working-directory: contracts
+      - run: npm test
+      - run: npm run build
+      - run: git diff --exit-code config web/src/generated web/public
+      - run: npm run check -- testnet

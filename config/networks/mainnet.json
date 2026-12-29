@@ -1,0 +1,23 @@
+{
+  "environment": "mainnet",
+  "enabled": false,
+  "name": "QMS Mainnet",
+  "chainId": null,
+  "nativeCurrency": {
+    "name": "QMS",
+    "symbol": "QMS",
+    "decimals": 18
+  },
+  "rpcUrl": null,
+  "webSocketUrl": null,
+  "explorerUrl": null,
+  "verifierUrl": null,
+  "faucetUrl": null,
+  "statusUrl": null,
+  "wrappedNative": null,
+  "externalContracts": {},
+  "source": null,
+  "checkedOn": null,
+  "deployer": null,
+  "treasury": null
+}

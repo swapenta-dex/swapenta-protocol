@@ -1,0 +1,121 @@
+"use client";
+import { useCallback, useRef, useState } from "react";
+import { encodeFunctionData, erc20Abi, numberToHex, type Abi, type Address, type Hex } from "viem";
+import { getConnection, getConnectorClient, getPublicClient, switchChain } from "wagmi/actions";
+import { config } from "./wagmi";
+import { chain } from "./network";
+import { explain } from "./errors";
+import { useRefresh } from "./data";
+import { remember } from "./recent";
+import { settings } from "./settings";
+
+/** The five sides of the pentagon, in order. */
+export const stages = ["Quoted", "Approved", "Signed", "Executed", "Final"] as const;
+
+export type TxState = {
+  title: string;
+  /** How many of the five stages are complete. */
+  done: number;
+  message: string;
+  hash?: Hex;
+  error?: string;
+  busy: boolean;
+};
+type Approval = { token: Address; symbol: string; spender: Address; amount: bigint };
+type Call = { to: Address; abi: Abi | readonly unknown[]; functionName: string; args: readonly unknown[]; value?: bigint };
+type Request = { title: string; approvals?: Approval[]; call: Call | { to: Address; data: Hex } };
+
+export async function deadline(): Promise<bigint> {
+  const block = await getPublicClient(config)!.getBlock(); // chain time, since a phone's clock can be wrong
+  return block.timestamp + BigInt(settings.deadline() * 60);
+}
+
+async function send(tx: { to: Address; data: Hex; value?: bigint }): Promise<Hex> {
+  const reader = getPublicClient(config)!;
+  const wallet = await getConnectorClient(config, { chainId: chain.id });
+  const from = wallet.account.address;
+  const estimate = await reader.estimateGas({ account: from, ...tx });
+  const params = [{ from, to: tx.to, data: tx.data, value: numberToHex(tx.value ?? 0n), gas: numberToHex((estimate * 120n) / 100n) }];
+  const request = () => wallet.request({ method: "eth_sendTransaction", params } as never) as Promise<Hex>;
+  try {
+    return await request();
+  } catch (error) {
+    // MetaMask grants accounts per network. A network added after connecting can have none, so ask for both together.
+    if (!/must provide an Ethereum address/i.test(String((error as Error)?.message))) throw error;
+    await wallet.request({
+      method: "wallet_requestPermissions",
+      params: [{ eth_accounts: {}, "endowment:permitted-chains": { caveats: [{ type: "restrictNetworkSwitching", value: [numberToHex(chain.id)] }] } }],
+    } as never);
+    return request();
+  }
+}
+
+async function confirm(hash: Hex) {
+  const receipt = await getPublicClient(config)!.waitForTransactionReceipt({ hash, timeout: 10 * 60_000 });
+  if (receipt.status !== "success") throw new Error("The network rejected this transaction. Your tokens were not moved.");
+  return receipt;
+}
+
+export function useTx() {
+  const [state, setState] = useState<TxState | null>(null);
+  const run = useRef(0);
+  const refresh = useRefresh();
+
+  const execute = useCallback(
+    async ({ title, approvals = [], call }: Request): Promise<boolean> => {
+      const id = ++run.current;
+      const show = (next: Partial<TxState>) => run.current === id && setState((s) => ({ ...s!, ...next }));
+      setState({ title, done: 1, message: "Checking", busy: true });
+      let hash: Hex | undefined;
+      try {
+        const reader = getPublicClient(config)!;
+        if (getConnection(config).chainId !== chain.id) await switchChain(config, { chainId: chain.id });
+        const { account } = await getConnectorClient(config, { chainId: chain.id });
+
+        for (const { token, symbol, spender, amount } of approvals) {
+          const allowance = await reader.readContract({ address: token, abi: erc20Abi, functionName: "allowance", args: [account.address, spender] });
+          if (allowance >= amount) continue;
+          show({ message: `Allow ${symbol} in your wallet. This covers only the amount you entered.` });
+          const approval = await send({ to: token, data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [spender, amount] }) });
+          show({ message: `Waiting for the ${symbol} approval` });
+          await confirm(approval);
+        }
+        show({ done: 2, message: "Confirm in your wallet" });
+
+        let tx: { to: Address; data: Hex; value?: bigint };
+        if ("data" in call) tx = call;
+        else {
+          // A dry run first, so a transaction that would fail is explained here and never reaches the wallet.
+          await reader.simulateContract({ account: account.address, address: call.to, ...call } as never);
+          tx = { to: call.to, value: call.value, data: encodeFunctionData(call as never) };
+        }
+        hash = await send(tx);
+        remember({ hash, title, user: account.address });
+        show({ done: 3, hash, message: "Waiting for the next block" });
+
+        const receipt = await confirm(hash);
+        show({ done: 4, message: "Executed. Waiting for the network to make it permanent.", busy: false });
+        refresh();
+        for (let i = 0; i < 150 && run.current === id; i++) {
+          const final = await reader.getBlock({ blockTag: "finalized" }).catch(() => null);
+          if (final && final.number >= receipt.blockNumber) {
+            show({ done: 5, message: "Final. This can no longer be reversed." });
+            break;
+          }
+          await new Promise((r) => setTimeout(r, 3_000));
+        }
+        return true;
+      } catch (error) {
+        const timedOut = (error as Error)?.name === "WaitForTransactionReceiptTimeoutError";
+        show({ busy: false, error: timedOut ? "Still waiting for the network. Check the explorer before you try again." : explain(error) });
+        return false;
+      }
+    },
+    [refresh],
+  );
+  const reset = useCallback(() => {
+    run.current++;
+    setState(null);
+  }, []);
+  return { state, execute, reset };
+}

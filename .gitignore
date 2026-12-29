@@ -1,0 +1,15 @@
+node_modules/
+.next/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+keystore/
+dist/
+web/out/
+web/next-env.d.ts
+*.tsbuildinfo

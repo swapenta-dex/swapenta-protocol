@@ -1,0 +1,25 @@
+{
+  "testnet": {
+    "mode": "demo",
+    "quote": "USDT",
+    "blockSeconds": 10,
+    "startBalance": "10000",
+    "minOrder": "10",
+    "feeBps": 5,
+    "liquidationFeeBps": 50,
+    "contracts": null,
+    "prices": {
+      "name": "CoinGecko",
+      "link": "https://www.coingecko.com/en/api",
+      "api": "https://api.coingecko.com/api/v3"
+    },
+    "markets": [
+      {"id": "BTC", "name": "Bitcoin", "maxLeverage": 20, "maintenanceBps": 100, "digits": 1, "coin": "bitcoin"},
+      {"id": "ETH", "name": "Ethereum", "maxLeverage": 20, "maintenanceBps": 100, "digits": 2, "coin": "ethereum"},
+      {"id": "SOL", "name": "Solana", "maxLeverage": 10, "maintenanceBps": 200, "digits": 3, "coin": "solana"}
+    ]
+  },
+  "mainnet": {
+    "mode": "off"
+  }
+}

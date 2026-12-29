@@ -1,0 +1,21 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["node_modules"]
+remappings = [
+  "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+  "forge-std/=node_modules/forge-std/src/",
+]
+solc_version = "0.8.30"
+evm_version = "prague" # QMS runs Osaka; its docs accept prague or osaka
+fs_permissions = [{ access = "read", path = "../config/networks" }]
+optimizer = true
+optimizer_runs = 200
+
+[fuzz]
+runs = 1000
+
+[invariant]
+runs = 256
+depth = 100

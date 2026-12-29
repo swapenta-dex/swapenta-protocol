@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Swapenta deploy</title>
+<style>
+:root { color-scheme: dark; --bg:#060912; --panel:#0d1424; --line:#1e2a44; --text:#e8eefc; --dim:#93a1c0; --blue:#4c8dff; --ok:#3ecf8e; --bad:#ff7a7a; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:560px; margin:0 auto; padding:max(28px, env(safe-area-inset-top)) 20px 48px; }
+h1 { font-size:26px; line-height:1.2; margin:0 0 6px; }
+p { margin:0; } .dim { color:var(--dim); }
+section { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:16px; }
+dl { margin:0; display:grid; gap:12px; } dt { color:var(--dim); font-size:14px; } dd { margin:0; overflow-wrap:anywhere; }
+code, .mono { font-family:ui-monospace, Menlo, monospace; font-size:14px; }
+ol { list-style:none; margin:0; padding:0; } li { padding:12px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; } li:first-child { border-top:0; padding-top:0; } li:last-child { padding-bottom:0; }
+li b { font-weight:600; } li span { float:right; color:var(--dim); } li[data-state=done] span { color:var(--ok); } li[data-state=signing] span, li[data-state=waiting] span { color:var(--blue); }
+button { width:100%; min-height:52px; margin-top:16px; border:0; border-radius:12px; background:var(--blue); color:#04102b; font:600 17px system-ui, sans-serif; }
+button:disabled { background:#24304c; color:var(--dim); } button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+#message { margin-top:16px; overflow-wrap:anywhere; } #message[data-kind=error] { color:var(--bad); } #message[data-kind=ok] { color:var(--ok); }
+textarea { width:100%; height:180px; margin-top:12px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:13px ui-monospace, Menlo, monospace; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Deploy Swapenta</h1>
+  <p class="dim">Three transactions, each confirmed in your wallet. This page never asks for a recovery phrase or private key.</p>
+  <section><dl>
+    <div><dt>Network</dt><dd id="network"></dd></div>
+    <div><dt>Deployer</dt><dd id="deployer" class="mono"></dd></div>
+    <div><dt>Treasury, receives 0.05% of each swap</dt><dd id="treasury" class="mono"></dd></div>
+    <div><dt>Balance</dt><dd id="balance">Connect to see it</dd></div>
+  </dl></section>
+  <section><ol id="steps"></ol></section>
+  <button id="action">Connect wallet</button>
+  <p id="message" role="status" aria-live="polite"></p>
+  <section id="result" hidden>
+    <p>Copy this and send it back to finish the setup. It holds only public addresses.</p>
+    <textarea id="output" readonly aria-label="Deployment result"></textarea>
+    <button id="copy">Copy result</button>
+  </section>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*CODE*/</script>
+</body>
+</html>

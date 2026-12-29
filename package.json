@@ -1,0 +1,28 @@
+{
+  "name": "swapenta",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/check-network.mjs",
+    "prepare-deploy": "node scripts/prepare-deploy.mjs",
+    "approval-text": "node scripts/approval-text.mjs",
+    "record-deploy": "node scripts/record-deploy.mjs",
+    "generate": "node scripts/generate-web.mjs",
+    "dev": "npm run dev -w web",
+    "build": "npm run generate && npm run build -w web"
+  },
+  "dependencies": {
+    "viem": "2.58.16"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "workspaces": [
+    "web"
+  ]
+}

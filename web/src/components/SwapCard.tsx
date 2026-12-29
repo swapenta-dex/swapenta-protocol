@@ -1,0 +1,123 @@
+"use client";
+import { useMemo, useState } from "react";
+import { minusSlippage, plusSlippage, quoteExactIn, quoteExactOut } from "@repo/lib/amm.mjs";
+import { routerAbi } from "@/generated/abis";
+import { useBalances, usePools } from "@/lib/data";
+import { amount, parseAmount, percent } from "@/lib/format";
+import { contracts, tokenAt, tokenBySymbol, tokens, type Token } from "@/lib/network";
+import { useSlippage } from "@/lib/settings";
+import { deadline, useTx } from "@/lib/tx";
+import { formatUnits, parseEther, type Address } from "viem";
+import { InfoRow } from "./Info";
+import { SlippageButton } from "./Slippage";
+import { TokenField } from "./TokenField";
+import { TxPanel } from "./TxPanel";
+import { useConnected, WalletButton } from "./Wallet";
+
+type Quote = { path: Address[]; amountIn: bigint; amountOut: bigint; impactBps: number; feeBps: number };
+const GAS_RESERVE = parseEther("0.01"); // kept back so "Use max" leaves enough for the fee
+
+export function SwapCard() {
+  const [from, setFrom] = useState<Token>(tokens[0]);
+  const [to, setTo] = useState<Token | undefined>(() => tokenBySymbol("tUSD") ?? tokens[1]);
+  const [text, setText] = useState("");
+  const [exact, setExact] = useState<"in" | "out">("in");
+  const [accepted, setAccepted] = useState("");
+  const [slippage] = useSlippage();
+  const pools = usePools();
+  const balances = useBalances();
+  const { connected, address } = useConnected();
+  const tx = useTx();
+
+  const typed = to && parseAmount(text, exact === "in" ? from.decimals : to.decimals);
+  const quote = useMemo<Quote | null>(() => {
+    if (!typed || !to || !pools.data) return null;
+    const find = exact === "in" ? quoteExactIn : quoteExactOut;
+    return find(pools.data, from.address, to.address, typed) as Quote | null;
+  }, [typed, to, from, exact, pools.data]);
+
+  const balance = balances.data?.[from.symbol];
+  const limit = quote && (exact === "in" ? minusSlippage(quote.amountOut, slippage) : plusSlippage(quote.amountIn, slippage));
+  const spend = quote && (exact === "in" ? quote.amountIn : limit!);
+  const risky = quote ? quote.impactBps >= 1_000 : false;
+  const riskKey = `${from.symbol}${to?.symbol}${exact}${text}`;
+
+  const problem =
+    !to ? "Choose a token"
+    : pools.isError ? "Cannot reach the network"
+    : pools.isPending ? "Loading pools"
+    : !typed ? "Enter an amount"
+    : !quote ? "Not enough liquidity for this swap"
+    : connected && balance !== undefined && spend! > balance ? `Not enough ${from.symbol}`
+    : null;
+
+  const other = quote && to ? (exact === "in" ? formatInput(quote.amountOut, to.decimals) : formatInput(quote.amountIn, from.decimals)) : "";
+
+  async function swap() {
+    if (!quote || !to || !limit || !address) return;
+    const until = await deadline().catch(() => null);
+    if (!until) return;
+    const value = from.native ? spend! : 0n;
+    const ok = await tx.execute({
+      title: `Swap ${amount(quote.amountIn, from.decimals)} ${from.symbol} for ${amount(quote.amountOut, to.decimals)} ${to.symbol}`,
+      approvals: from.native ? [] : [{ token: from.address, symbol: from.symbol, spender: contracts.SwapentaRouter, amount: spend! }],
+      call: {
+        to: contracts.SwapentaRouter, abi: routerAbi, value,
+        ...(exact === "in"
+          ? { functionName: "swapExactInput", args: [quote.amountIn, limit, quote.path, address, until, Boolean(to.native)] }
+          : { functionName: "swapExactOutput", args: [quote.amountOut, limit, quote.path, address, until, Boolean(to.native)] }),
+      },
+    });
+    if (ok) setText("");
+  }
+
+  return (
+    <div className="stack">
+      <section className="panel">
+        <header><h1>Swap</h1><SlippageButton /></header>
+        <TokenField
+          label={exact === "out" && quote ? "You pay about" : "You pay"} token={from} value={exact === "in" ? text : other} balance={balance} balances={balances.data} exclude={to}
+          onValue={(v) => (setExact("in"), setText(v))} onToken={setFrom}
+          onMax={() => {
+            const spendable = from.native ? (balance! > GAS_RESERVE ? balance! - GAS_RESERVE : 0n) : balance!;
+            setExact("in");
+            setText(formatUnits(spendable, from.decimals));
+          }}
+        />
+        <button className="flip" aria-label="Switch direction" onClick={() => { if (to) { setFrom(to); setTo(from); setExact("in"); setText(other && exact === "in" ? other : text); } }}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M8 4v15m0 0-4-4m4 4 4-4M16 20V5m0 0-4 4m4-4 4 4" /></svg>
+        </button>
+        <TokenField
+          label={exact === "in" && quote ? "You receive about" : "You receive"} token={to} value={exact === "out" ? text : other} balance={to && balances.data?.[to.symbol]} balances={balances.data} exclude={from}
+          onValue={(v) => (setExact("out"), setText(v))} onToken={setTo}
+        />
+
+        {quote && to && (
+          <dl className="preview">
+            <InfoRow label={exact === "in" ? "You receive at least" : "You pay at most"} hint="Your protection. If the price moves past this before the swap runs, the swap is cancelled."><dd>{amount(limit!, (exact === "in" ? to : from).decimals)} {(exact === "in" ? to : from).symbol}</dd></InfoRow>
+            <InfoRow label="Price impact" level={quote.impactBps >= 1_000 ? "bad" : quote.impactBps >= 300 ? "warn" : undefined} hint="How much your own trade moves the price. It grows with the size of the trade compared with the pool."><dd className={quote.impactBps < 300 ? "good" : undefined}>{percent(quote.impactBps)}</dd></InfoRow>
+            <InfoRow label="Pool fee" hint="Taken from the amount you pay and already included above. Each pool on the route charges 0.30%: 0.25% to its liquidity providers, 0.05% to the treasury."><dd>{percent(quote.feeBps)}</dd></InfoRow>
+            <InfoRow label="Route" hint="The pools your trade passes through. Swapenta picks the route that gives you the most."><dd>{quote.path.map((a) => tokenAt(a)?.symbol).join(" → ")}</dd></InfoRow>
+          </dl>
+        )}
+        {risky && (
+          <label className="consent">
+            <input type="checkbox" checked={accepted === riskKey} onChange={(e) => setAccepted(e.target.checked ? riskKey : "")} />
+            <span>This trade is large for the pool. I accept losing {percent(quote!.impactBps)} to price impact.</span>
+          </label>
+        )}
+        {!connected ? <WalletButton wide /> : (
+          <button className="primary" disabled={Boolean(problem) || tx.state?.busy || (risky && accepted !== riskKey)} onClick={swap}>
+            {tx.state?.busy ? "Swapping" : (problem ?? "Swap")}
+          </button>
+        )}
+      </section>
+      {tx.state && <TxPanel state={tx.state} onClose={tx.reset} />}
+    </div>
+  );
+}
+
+/** Long results are cut for display only. The full value is what gets sent. */
+function formatInput(value: bigint, decimals: number) {
+  return amount(value, decimals, 9).replaceAll(",", "").replace("<", "");
+}

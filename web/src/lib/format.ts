@@ -1,0 +1,28 @@
+import { formatUnits, parseUnits } from "viem";
+
+/** Trims to a readable length without ever rounding up. */
+export function amount(value: bigint, decimals: number, significant = 6): string {
+  const [whole, fraction = ""] = formatUnits(value, decimals).split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  if (value === 0n) return "0";
+  const leading = whole === "0" ? (fraction.match(/^0*/)?.[0].length ?? 0) : 0;
+  const keep = whole === "0" ? leading + 4 : Math.max(0, significant - whole.length);
+  if (leading > 7) return "<0.0000001";
+  const cut = fraction.slice(0, keep).replace(/0+$/, "");
+  return cut ? `${grouped}.${cut}` : grouped;
+}
+
+/** Null when the text is not a plain positive amount the token can represent. */
+export function parseAmount(text: string, decimals: number): bigint | null {
+  const clean = text.replace(",", ".");
+  if (!/^\d*\.?\d*$/.test(clean) || !/\d/.test(clean)) return null;
+  if ((clean.split(".")[1]?.length ?? 0) > decimals) return null;
+  return parseUnits(clean as `${number}`, decimals);
+}
+
+export const percent = (bps: number) => (bps > 0 && bps < 1 ? "<0.01%" : `${(bps / 100).toFixed(2)}%`);
+export const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+/** A display total in the unit token. */
+export const units = (value: number) =>
+  value === 0 ? "0" : value < 0.01 ? "<0.01" : value.toLocaleString("en-US", { maximumFractionDigits: value < 1_000 ? 2 : 0 });
