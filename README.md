@@ -4,13 +4,13 @@ A decentralized exchange on QMS Testnet that follows each trade until the networ
 
 **App:** https://swapenta.com
 
-> Independent project, not affiliated with QMS Network. Not independently audited. Testnet only: tokens here have no value.
+> Independent project, not affiliated with QMS Network. Not independently audited. Testnet only: tokens here have no value. See the [internal security review](SECURITY-REVIEW.md).
 
 ## What makes it different
 
 - **Finality you can see.** QMS separates a block being executed from it being final. Swapenta shows both for every trade, instead of calling a trade done too early.
 - **The cost before the signature.** Price impact, fee, route and the least you can receive appear before the wallet opens.
-- **Nobody can lock users in.** The contracts have no upgrade path and no pause on withdrawals, for the owner included.
+- **No admin pause on withdrawals.** Our contracts have no upgrade path and no admin function that can stop withdrawals. Issuers of outside tokens may still restrict or freeze their own tokens.
 - **A fee split fixed in the contract.** 0.30% per pool: 0.25% to liquidity providers, 0.05% to the treasury.
 
 ## Live contracts, chain ID 19480
