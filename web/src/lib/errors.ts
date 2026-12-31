@@ -1,5 +1,8 @@
-import { BaseError, ContractFunctionRevertedError, HttpRequestError, InsufficientFundsError, TimeoutError, UserRejectedRequestError } from "viem";
+import { BaseError, ContractFunctionRevertedError, HttpRequestError, InsufficientFundsError, TimeoutError, ResourceUnavailableRpcError, SwitchChainError, UserRejectedRequestError } from "viem";
 import { chain, native } from "./network";
+
+const declined = "You declined the request in your wallet. Nothing was sent.";
+const waiting = "Your wallet already has a request waiting. Open it and answer that one first.";
 
 const reasons: Record<string, string> = {
   InsufficientOutput: "The price moved past your slippage limit. Nothing was swapped. Try again, or raise the limit.",
@@ -18,7 +21,9 @@ export const isOutage = (error: unknown) => error instanceof BaseError && Boolea
 
 export function explain(error: unknown): string {
   if (error instanceof BaseError) {
-    if (error.walk((e) => e instanceof UserRejectedRequestError)) return "You declined the request in your wallet. Nothing was sent.";
+    if (error.walk((e) => e instanceof UserRejectedRequestError)) return declined;
+    if (error.walk((e) => e instanceof ResourceUnavailableRpcError)) return waiting;
+    if (error.walk((e) => e instanceof SwitchChainError || (e as Error)?.name === "ConnectorChainMismatchError")) return `Your wallet did not switch to ${chain.name}, so nothing was sent. Add or choose that network in your wallet, then try again.`;
     if (error.walk((e) => e instanceof InsufficientFundsError)) return `You need more ${native.symbol} to cover this and the network fee.`;
     const revert = error.walk((e) => e instanceof ContractFunctionRevertedError);
     if (revert instanceof ContractFunctionRevertedError) {
@@ -29,5 +34,9 @@ export function explain(error: unknown): string {
     if (isOutage(error)) return `${chain.name} is not answering, so this was not sent to your wallet. Try again when it returns.`;
     return error.shortMessage;
   }
+  // Some wallets pass their own error through without our library naming it.
+  const code = (error as { code?: number } | null)?.code;
+  if (code === 4001) return declined;
+  if (code === -32002) return waiting;
   return error instanceof Error ? error.message : "Something went wrong. Nothing was confirmed.";
 }

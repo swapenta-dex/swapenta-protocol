@@ -42,10 +42,12 @@ These follow in this order. They have no dates, and none may delay the plan abov
 
 Settings for each network in one place, with a backup for reading. The app is still built for one network at a time, and QMS Testnet is the only one supported.
 
-### 2. Wider EVM wallet support — Planned
+### 2. Wider EVM wallet support — In Progress
 
 - Candidates: MetaMask, Rabby, Coinbase Wallet, Trust Wallet, OKX Wallet, Rainbow, Zerion, and phone wallets through WalletConnect.
-- Discovery of installed wallets through EIP-6963 is already implemented. Only the MetaMask app on iPhone has been tested.
+- Implemented: discovery of installed wallets, links that open the site inside four wallet apps, and help when a wallet is on another network.
+- Planned: WalletConnect. It needs an account, a package with its own license terms, and the owner's approval.
+- Discovery of installed wallets uses EIP-6963. Only the MetaMask app on iPhone has been tested.
 - A compatibility report will name the device, date and result for each wallet. A wallet is listed as supported only after a real test.
 
 ### 3. Token Creator — Planned

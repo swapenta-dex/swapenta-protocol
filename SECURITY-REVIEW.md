@@ -16,7 +16,7 @@ The web app received a limited check: slippage limits, token approvals, security
 | Check | Expected | Actual | Result | Date |
 |---|---|---|---|---|
 | Contract tests, with security and fuzz tests | 66 pass | 66 pass | PASS | 31 December 2026 |
-| Tests for the shared code and security scripts | 55 pass | 55 pass | PASS | 31 December 2026 |
+| Tests for the shared code and security scripts | 59 pass | 59 pass | PASS | 31 December 2026 |
 | Deeper fuzz run, 20,000 inputs per fuzz test | No failure | No failure | PASS | 29 December 2026 |
 | Invariants, 200,000 random actions for each of 5 rules | No failure | No failure | PASS | 29 December 2026 |
 | Slither | No unreviewed high or medium result | None. 22 results, with all 7 high and medium ones reviewed | PASS | 31 December 2026 |

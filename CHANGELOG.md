@@ -10,6 +10,9 @@ The deployed contracts and their addresses did not change.
 
 - Network registry: each network is described by its own files, and the app and tools read them all. QMS Testnet is still the only supported network.
 - Backup for reading. When the network's RPC does not answer, balances, pools and quotes come from the QMSScan explorer, and every page says so. Finality is never taken from the backup.
+- Links that open the current page inside MetaMask, Trust Wallet, OKX Wallet or Coinbase Wallet on a phone. Wallets not tried on the live site are marked "Not tested yet".
+- A notice when the connected wallet is on another network, with a button to switch and the details for adding QMS Testnet by hand.
+- Wallet pictures in the connect window. Names are shortened, and pictures are never loaded from the internet.
 - Checks that refuse two networks with the same chain ID, and a real-money network filed as a testnet.
 
 ### Fixed
