@@ -1,7 +1,10 @@
 "use client";
 import { useId, useState } from "react";
-import { amount } from "@/lib/format";
-import { tokens, type Token } from "@/lib/network";
+import { valueOf } from "@repo/lib/activity.mjs";
+import { usePrices } from "@/lib/activity";
+import { amount, parseAmount, plainDigits, units } from "@/lib/format";
+import { decimalsOf, tokens, unit, type Token } from "@/lib/network";
+import { dollars, realCoins, useMarketPrices } from "@/lib/market";
 import { Modal } from "./Modal";
 
 type Props = {
@@ -12,34 +15,88 @@ type Props = {
 export function TokenField({ label, token, value, balance, exclude, onMax, onValue, onToken, balances }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const prices = usePrices();
+  const raw = token && parseAmount(value, token.decimals);
+  const worth = token && raw ? (valueOf(raw, token.address, prices, decimalsOf) as number) : 0;
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <div className="field-main">
         <input
-          id={id} inputMode="decimal" autoComplete="off" placeholder="0" value={value} maxLength={40}
-          onChange={(e) => /^\d*[.,]?\d*$/.test(e.target.value) && onValue(e.target.value.replace(",", "."))}
+          id={id} inputMode="decimal" autoComplete="off" placeholder="0" value={value} maxLength={40} data-long={value.length > 9 ? "very" : value.length > 6 || undefined}
+          onChange={(e) => {
+            const text = plainDigits(e.target.value);
+            if (/^\d*\.?\d*$/.test(text)) onValue(text);
+          }}
         />
         <button className="token" onClick={() => setOpen(true)} aria-label={`${label}: ${token ? token.symbol : "choose a token"}`}>
-          {token ? token.symbol : "Choose token"} <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+          {token && <Coin token={token} />}{token ? token.symbol : "Choose token"} <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </div>
-      {token && balance !== undefined && <p className="field-foot">Balance {amount(balance, token.decimals)}{onMax && <button className="quiet" onClick={onMax}>Use max</button>}</p>}
+      {token && (
+        <p className="field-foot">
+          <span className="worth"><Market token={token} long />{worth > 0 && token !== unit ? <span>Worth {units(worth)} {unit!.symbol} in our pools</span> : <Price token={token} long />}</span>
+          {balance !== undefined && <span>Balance {amount(balance, token.decimals)}</span>}
+          {balance !== undefined && onMax && <button className="quiet" onClick={onMax}>Use max</button>}
+        </p>
+      )}
       {open && (
         <Modal title="Choose a token" onClose={() => setOpen(false)}>
           {tokens.filter((t) => t !== exclude).map((t) => (
             <button key={t.symbol} className="row-button token-row" onClick={() => (onToken(t), setOpen(false))}>
-              <Coin token={t} /><span><b>{t.symbol}</b> {t.name}</span>
-              {balances && <span className="num">{amount(balances[t.symbol] ?? 0n, t.decimals)}</span>}
+              <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}</small></span>
+              <span className="end num"><Prices token={t} />{balances && <small>You have {amount(balances[t.symbol] ?? 0n, t.decimals)}</small>}</span>
             </button>
           ))}
+          <PriceNote />
         </Modal>
       )}
     </div>
   );
 }
 
-const hues: Record<string, string> = { QMS: "#8fb4ff", tUSD: "#6fd0c0", tUSDC: "#7f9bff", tBTC: "#ffb25c", tETH: "#b9a5ff", tUSDT: "#8ee0a4" };
+const pictures: Record<string, string> = { tUSDT: "/tokens/usdt.webp", tUSDC: "/tokens/usdc.webp", tETH: "/tokens/eth.webp", tBTC: "/tokens/btc.webp" };
+/** Our own drawings, for tokens without a picture. QMS asks for consent before its logo is used. */
+const faces: Record<string, [color: string, drawing: string]> = {
+  QMS: ["#5b6cff", "M16 9.5a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6M18.4 18.2l4.6 4.8"],
+  tUSD: ["#0f8f86", "M10.5 9.5v7.3a5.5 5.5 0 0 0 11 0V9.5"],
+};
 export function Coin({ token }: { token: Token }) {
-  return <span className="coin" style={{ background: hues[token.symbol] ?? "#8fa3c8" }} aria-hidden>{token.symbol === "tUSDC" ? "C" : token.symbol === "tUSDT" ? "T" : token.symbol.replace(/^t/, "")[0]}</span>;
+  if (pictures[token.symbol]) return <span className="coin" aria-hidden><img src={pictures[token.symbol]} alt="" width={32} height={32} /></span>;
+  const [color, drawing] = faces[token.symbol] ?? ["#54658c", "M16 11v10M11 16h10"];
+  return (
+    <span className="coin" aria-hidden>
+      <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill={color} /><circle cx="16" cy="16" r="14.2" fill="none" stroke="#fff" strokeOpacity=".32" strokeWidth="1.2" /><path d={drawing} fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </span>
+  );
+}
+
+/** What one token costs in our own pools. Test pools do not follow the market, so this is never shown in dollars. */
+export function Price({ token, long }: { token: Token; long?: boolean }) {
+  const price = usePrices()[token.address.toLowerCase()];
+  if (!unit || price === undefined) return null;
+  if (token === unit) return long ? <span>Pools count prices in {unit.symbol}</span> : null;
+  return long ? <span>Our pools: 1 {token.symbol} = {units(price)} {unit.symbol}</span> : <small>Pool {units(price)} {unit.symbol}</small>;
+}
+
+/** The real price of the coin a test token is named after. */
+export function Market({ token, long }: { token: Token; long?: boolean }) {
+  const { data, isPending } = useMarketPrices();
+  const real = realCoins[token.symbol];
+  if (!real) return long ? null : <span className="muted">No market price</span>;
+  const price = data?.prices[token.symbol];
+  if (!price) return long ? null : <span className="muted">{isPending ? "Loading" : "Unavailable"}</span>;
+  return <span>{long && `Real ${real.symbol} price `}{dollars(price)}</span>;
+}
+
+export const Prices = ({ token }: { token: Token }) => <><Market token={token} /><Price token={token} /></>;
+
+export function PriceNote() {
+  const { data } = useMarketPrices();
+  return (
+    <p className="note">
+      {data ? <>Dollar prices are for the real coins, from <a href={data.link} target="_blank" rel="noreferrer">{data.source}</a>.</> : "Real prices are not loading right now."}{" "}
+      Swaps here use our pool prices, and test tokens have no value.
+    </p>
+  );
 }

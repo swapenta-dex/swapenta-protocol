@@ -12,6 +12,10 @@ export function amount(value: bigint, decimals: number, significant = 6): string
   return cut ? `${grouped}.${cut}` : grouped;
 }
 
+/** Phones set to Arabic or Persian type ١٠٠ or ۱۰۰ for 100, with ٫ or ، as the decimal mark. */
+export const plainDigits = (text: string) =>
+  text.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[٫،,]/g, ".").replace(/[٬\s\u200e\u200f]/g, "");
+
 /** Null when the text is not a plain positive amount the token can represent. */
 export function parseAmount(text: string, decimals: number): bigint | null {
   const clean = text.replace(",", ".");

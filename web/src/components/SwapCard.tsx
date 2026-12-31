@@ -4,7 +4,7 @@ import { minusSlippage, plusSlippage, quoteExactIn, quoteExactOut } from "@repo/
 import { routerAbi } from "@/generated/abis";
 import { useBalances, usePools } from "@/lib/data";
 import { amount, parseAmount, percent } from "@/lib/format";
-import { contracts, tokenAt, tokenBySymbol, tokens, type Token } from "@/lib/network";
+import { contracts, tokenAt, tokenBySymbol, tokens, type Token, faucetUrl, native } from "@/lib/network";
 import { useSlippage } from "@/lib/settings";
 import { deadline, useTx } from "@/lib/tx";
 import { formatUnits, parseEther, type Address } from "viem";
@@ -42,11 +42,13 @@ export function SwapCard() {
   const risky = quote ? quote.impactBps >= 1_000 : false;
   const riskKey = `${from.symbol}${to?.symbol}${exact}${text}`;
 
+  const typedToken = exact === "in" ? from : to;
+  const tooFine = typedToken ? (text.split(".")[1]?.length ?? 0) > typedToken.decimals : false;
   const problem =
     !to ? "Choose a token"
-    : pools.isError ? "Cannot reach the network"
+    : pools.isError && !pools.data ? "Cannot reach the network"
     : pools.isPending ? "Loading pools"
-    : !typed ? "Enter an amount"
+    : !typed ? (tooFine ? `${typedToken!.symbol} allows ${typedToken!.decimals} decimals` : "Enter an amount")
     : !quote ? "Not enough liquidity for this swap"
     : connected && balance !== undefined && spend! > balance ? `Not enough ${from.symbol}`
     : null;
@@ -106,10 +108,14 @@ export function SwapCard() {
             <span>This trade is large for the pool. I accept losing {percent(quote!.impactBps)} to price impact.</span>
           </label>
         )}
+        {!connected && text && problem && problem !== "Enter an amount" && <p className="note" role="status">{problem}</p>}
         {!connected ? <WalletButton wide /> : (
           <button className="primary" disabled={Boolean(problem) || tx.state?.busy || (risky && accepted !== riskKey)} onClick={swap}>
             {tx.state?.busy ? "Swapping" : (problem ?? "Swap")}
           </button>
+        )}
+        {faucetUrl && (!connected || (balances.data && balances.data[native.symbol] < GAS_RESERVE)) && (
+          <p className="note">You need {native.symbol} for network fees. <a href={faucetUrl} target="_blank" rel="noreferrer">Get free test {native.symbol}</a></p>
         )}
       </section>
       {tx.state && <TxPanel state={tx.state} onClose={tx.reset} />}

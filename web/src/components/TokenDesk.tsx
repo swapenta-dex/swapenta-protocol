@@ -3,10 +3,10 @@ import { useState } from "react";
 import { parseEther } from "viem";
 import { kitAbi } from "@/generated/abis";
 import { useBalances, useBlocks, useKit } from "@/lib/data";
-import { amount } from "@/lib/format";
+import { amount, plainDigits } from "@/lib/format";
 import { chain, explorer, faucetUrl, isTestnet, kit, native, tokens } from "@/lib/network";
 import { useTx } from "@/lib/tx";
-import { Coin } from "./TokenField";
+import { Coin, PriceNote, Prices } from "./TokenField";
 import { TxPanel } from "./TxPanel";
 import { useConnected, WalletButton } from "./Wallet";
 
@@ -27,12 +27,13 @@ export function TokenDesk() {
         <ul className="token-list">
           {tokens.map((t) => (
             <li key={t.symbol}>
-              <Coin token={t} /><span><b>{t.symbol}</b> {t.name}</span>
-              <span className="num">{connected && balances.data ? amount(balances.data[t.symbol], t.decimals) : ""}</span>
+              <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}</small></span>
+              <span className="end num"><Prices token={t} />{connected && balances.data && <small>You have {amount(balances.data[t.symbol], t.decimals)}</small>}</span>
               {t.native || !ready ? <span /> : <a href={explorer("address", t.address)} target="_blank" rel="noreferrer">Contract</a>}
             </li>
           ))}
         </ul>
+        <PriceNote />
       </section>
       {isTestnet && kit && (
         <section className="card">
@@ -70,7 +71,7 @@ function Setup({ deployed, balance, tx, onDone }: { deployed: boolean; balance: 
       ) : (
         <>
           <label className="plain" htmlFor="seed">{native.symbol} to put in the {native.symbol} and tUSD pool. You have {amount(balance, 18)}.</label>
-          <input id="seed" className="text" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value.replace(",", "."))} />
+          <input id="seed" className="text" inputMode="decimal" value={text} onChange={(e) => setText(plainDigits(e.target.value))} />
           <button className="primary" disabled={!enough || tx.state?.busy}
             onClick={async () => { await tx.execute({ title: "Open the first pools", call: { to: kit!.address, abi: kitAbi, functionName: "seed", args: [], value } }); onDone(); }}>
             {enough ? "Open pools" : `Not enough ${native.symbol}`}

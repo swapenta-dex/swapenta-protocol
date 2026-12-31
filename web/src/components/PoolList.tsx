@@ -7,7 +7,7 @@ import { Coin } from "./TokenField";
 
 export function PoolList() {
   const { data, isPending, isError, refetch } = usePools();
-  if (isError) return <p className="note">The network did not answer. <button className="quiet" onClick={() => refetch()}>Try again</button></p>;
+  if (isError && !data) return <p className="note">The network did not answer. <button className="quiet" onClick={() => refetch()}>Try again</button></p>;
   if (isPending) return <p className="note">Loading pools</p>;
   const open = data.filter((p) => p.supply > 0n);
   if (!open.length) return <p className="note">No pools are open yet. <Link href="/liquidity">Create the first one</Link></p>;

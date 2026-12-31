@@ -23,7 +23,7 @@ await writeFile(new URL("../web/public/_headers", import.meta.url), `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${rpcs}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${rpcs} https://api.coinbase.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
 `);
 
 // The kit goes through the standard CREATE2 deployer, so its address is known before it exists.
@@ -35,6 +35,9 @@ if (current) {
   const address = getContractAddress({ opcode: "CREATE2", from: deployer, salt: zeroHash, bytecodeHash: keccak256(initCode) });
   const tokens = [["tUSD", "Test USD", 6], ["tUSDC", "Test USDC", 6], ["tBTC", "Test BTC", 8], ["tETH", "Test ETH", 18], ["tUSDT", "Test USDT", 6]]
     .map(([symbol, name, decimals], i) => ({ symbol, name, decimals, address: getContractAddress({ from: address, nonce: BigInt(i + 1) }) }));
-  await writeJson("config/tokens/testnet.json", { unit: "tUSD", kit: { address, deployer, owner: network.deployer, data: concat([zeroHash, initCode]) }, tokens });
+  // Addresses come from the creation order above, so only the finished list may be sorted for display.
+  const order = ["tUSDT", "tUSDC", "tETH", "tBTC", "tUSD"];
+  const shown = order.map((symbol) => tokens.find((t) => t.symbol === symbol));
+  await writeJson("config/tokens/testnet.json", { unit: "tUSD", kit: { address, deployer, owner: network.deployer, data: concat([zeroHash, initCode]) }, tokens: shown });
   console.log(`Kit ${address}`);
 }

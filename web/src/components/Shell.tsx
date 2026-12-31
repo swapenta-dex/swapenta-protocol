@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { chain, isTestnet, perpsRules } from "@/lib/network";
+import { chain, faucetUrl, isTestnet, native, perpsRules } from "@/lib/network";
 import { WalletButton } from "./Wallet";
 
 const links = [["/swap", "Swap"], ...(perpsRules ? [["/perps", "Perps"]] : []), ["/liquidity", "Liquidity"], ["/pools", "Pools"], ["/portfolio", "Portfolio"], ["/analytics", "Analytics"], ["/tokens", "Tokens"]];
@@ -37,6 +37,8 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav id="menu" aria-label="Main" data-open={open || undefined} onClick={(e) => (e.target as Element).closest("a") && setOpen(false)}>
           {links.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>)}
           <Link href="/settings" className="phone" aria-current={path === "/settings" ? "page" : undefined}>Settings</Link>
+          {faucetUrl && <a href={faucetUrl} target="_blank" rel="noreferrer" className="phone">Get free test {native.symbol}</a>}
+          <a href="https://x.com/Swapenta" target="_blank" rel="noreferrer" className="phone">X (Twitter)</a>
         </nav>
         <div className="top-end">
           <Link href="/settings" className="gear" aria-label="Settings" aria-current={path === "/settings" ? "page" : undefined}>
@@ -50,6 +52,10 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <main>{children}</main>
       <footer>
+        <p className="footer-links">
+          {faucetUrl && <a href={faucetUrl} target="_blank" rel="noreferrer">Get free test {native.symbol}</a>}
+          <a href="https://x.com/Swapenta" target="_blank" rel="noreferrer">Follow @Swapenta on X</a>
+        </p>
         {isTestnet && <p>Running on {chain.name}. Tokens here have no value.</p>}
         <p>Independent project, not affiliated with QMS Network. The contracts are public but have not had a security audit.</p>
       </footer>

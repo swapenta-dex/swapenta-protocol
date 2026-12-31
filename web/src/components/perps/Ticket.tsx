@@ -1,7 +1,7 @@
 "use client";
 import { useState, type CSSProperties } from "react";
 import { COIN, largestOrder, liquidationPrice, openCost, orderProblem, profit, worstPrice } from "@repo/lib/perps.mjs";
-import { parseAmount, percent } from "@/lib/format";
+import { parseAmount, percent, plainDigits } from "@/lib/format";
 import { plain, priceText, signed, sizeText, usd, venue } from "@/lib/perps";
 import type { Account, Market, Side } from "@/lib/perps/venue";
 import { useSlippage } from "@/lib/settings";
@@ -55,7 +55,7 @@ export function Ticket({ market, account, price, now }: { market: Market; accoun
 
       <div className="p-size">
         <label htmlFor="p-size">Position size</label>
-        <span><input id="p-size" className="num" inputMode="decimal" autoComplete="off" placeholder="0" value={text} onChange={(e) => setText(e.target.value)} />{rules.quote}</span>
+        <span><input id="p-size" className="num" inputMode="decimal" autoComplete="off" placeholder="0" value={text} onChange={(e) => setText(plainDigits(e.target.value))} />{rules.quote}</span>
         <small>{draft ? `${sizeText(draft.size)} ${market.id}` : `Smallest ${rules.minOrder} ${rules.quote}`}</small>
       </div>
       <div className="p-parts" role="group" aria-label="Share of available balance">
@@ -91,7 +91,7 @@ export function Ticket({ market, account, price, now }: { market: Market; accoun
 export function PriceInput({ label, value, onChange, placeholder, note }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; note?: string }) {
   return (
     <label className="p-price"><span>{label}</span>
-      <input className="text num" inputMode="decimal" autoComplete="off" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <input className="text num" inputMode="decimal" autoComplete="off" value={value} placeholder={placeholder} onChange={(e) => onChange(plainDigits(e.target.value))} />
       {note && <small>{note}</small>}
     </label>
   );

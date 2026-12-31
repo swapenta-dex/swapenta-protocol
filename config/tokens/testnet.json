@@ -8,10 +8,10 @@
   },
   "tokens": [
     {
-      "symbol": "tUSD",
-      "name": "Test USD",
+      "symbol": "tUSDT",
+      "name": "Test USDT",
       "decimals": 6,
-      "address": "0xf27B542087336Bc8c5E25E1b1CC39b77347e0397"
+      "address": "0x27ceFDFD653B5305159e8c9aF8C6462796372863"
     },
     {
       "symbol": "tUSDC",
@@ -20,22 +20,22 @@
       "address": "0xa41fa867f8d93eA298b1b6cC3241B0880666E0f1"
     },
     {
-      "symbol": "tBTC",
-      "name": "Test BTC",
-      "decimals": 8,
-      "address": "0xeB953A37C4e5AB93E1E5c4ee30fdAB513826EC12"
-    },
-    {
       "symbol": "tETH",
       "name": "Test ETH",
       "decimals": 18,
       "address": "0xeAc91730f8fc637B73491CD814CD86b9336e7018"
     },
     {
-      "symbol": "tUSDT",
-      "name": "Test USDT",
+      "symbol": "tBTC",
+      "name": "Test BTC",
+      "decimals": 8,
+      "address": "0xeB953A37C4e5AB93E1E5c4ee30fdAB513826EC12"
+    },
+    {
+      "symbol": "tUSD",
+      "name": "Test USD",
       "decimals": 6,
-      "address": "0x27ceFDFD653B5305159e8c9aF8C6462796372863"
+      "address": "0xf27B542087336Bc8c5E25E1b1CC39b77347e0397"
     }
   ]
 }

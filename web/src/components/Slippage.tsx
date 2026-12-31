@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { percent } from "@/lib/format";
+import { percent, plainDigits } from "@/lib/format";
 import { useSlippage } from "@/lib/settings";
 import { Modal } from "./Modal";
 
@@ -28,7 +28,7 @@ export function SlippageForm({ onSaved = () => {} }: { onSaved?: () => void }): 
           </div>
           <form className="custom" onSubmit={(e) => { e.preventDefault(); if (valid) { setBps(custom); setText(""); onSaved(); } }}>
             <label htmlFor="custom-slippage">Your own limit, in percent</label>
-            <div><input id="custom-slippage" inputMode="decimal" value={text} placeholder="0.50" onChange={(e) => /^\d{0,2}[.,]?\d{0,2}$/.test(e.target.value) && setText(e.target.value.replace(",", "."))} />
+            <div><input id="custom-slippage" inputMode="decimal" value={text} placeholder="0.50" onChange={(e) => /^\d{0,2}\.?\d{0,2}$/.test(plainDigits(e.target.value)) && setText(plainDigits(e.target.value))} />
               <button className="primary small" disabled={!valid}>Save</button></div>
           </form>
           {(valid ? custom : bps) > 300 && <p className="warning">Above 3%, others can profit by trading around your swap.</p>}
