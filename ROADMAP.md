@@ -64,7 +64,7 @@ New tokens start on a [bonding curve](docs/bonding-curve.md). Their creators rec
 Planned next:
 
 - Testing with more people, and a list of what stops them.
-- Verified source for the newest contracts on QMSScan.
+- Verified source on QMSScan for the pools and for tokens made on the curve.
 - An independent QMS price, if a provider offers one. The price used today is made up, and mainnet cannot start without a real one.
 
 ### 4. Testnet bridge between Sepolia and QMS — Planned

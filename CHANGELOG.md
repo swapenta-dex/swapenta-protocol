@@ -14,6 +14,7 @@ Live on https://swapenta.com. Three contracts were added. Nothing that was alrea
 - A deploy page that signs one contract at a time, shows the details first, and stops if an address, the gas or an earlier contract is not as reviewed.
 - Hostile tests: random calls by any sender, with any address and amount.
 - Results of the [tests on the live network](docs/testnet-tests-2026-12-31.md#bonding-curve), with three people.
+- Verified source on QMSScan, as an exact match, for the curve, price, picture and Token Creator contracts.
 
 ### Improved
 

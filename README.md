@@ -112,10 +112,10 @@ There is no Swapenta server. The site is a set of static files, and the wallet a
 | SwapentaRouter | [`0x504bDa0c9B24dFEd85a464D0832d2b78bc95B044`](https://testnet.qmsscan.io/address/0x504bDa0c9B24dFEd85a464D0832d2b78bc95B044) | Verified |
 | WQMS | [`0x9450eDe6d8b44133db530873928168421996fBCF`](https://testnet.qmsscan.io/address/0x9450eDe6d8b44133db530873928168421996fBCF) | Verified |
 | TestTokenKit | [`0xD79d548465882CB323d8916A9366aD5880968D72`](https://testnet.qmsscan.io/address/0xD79d548465882CB323d8916A9366aD5880968D72) | Verified |
-| SwapentaTokenCreator | [`0xF18800B99794e85d45959f1D33e5e0F220C0F74D`](https://testnet.qmsscan.io/address/0xF18800B99794e85d45959f1D33e5e0F220C0F74D) | Not yet |
-| SwapentaCurve | [`0xD6BA2348eE24fd0611085e2451d2D5B370a6FdBC`](https://testnet.qmsscan.io/address/0xD6BA2348eE24fd0611085e2451d2D5B370a6FdBC) | Not yet |
-| TestReferencePrice, a made-up price | [`0xd8Bd4b82415ecd13798e6463D67c62A4d3FBA64E`](https://testnet.qmsscan.io/address/0xd8Bd4b82415ecd13798e6463D67c62A4d3FBA64E) | Not yet |
-| SwapentaTokenPictures | [`0xa7413277b4B43cedDE2612AC39D9bD96f2C3A72A`](https://testnet.qmsscan.io/address/0xa7413277b4B43cedDE2612AC39D9bD96f2C3A72A) | Not yet |
+| SwapentaTokenCreator | [`0xF18800B99794e85d45959f1D33e5e0F220C0F74D`](https://testnet.qmsscan.io/address/0xF18800B99794e85d45959f1D33e5e0F220C0F74D) | Verified |
+| SwapentaCurve | [`0xD6BA2348eE24fd0611085e2451d2D5B370a6FdBC`](https://testnet.qmsscan.io/address/0xD6BA2348eE24fd0611085e2451d2D5B370a6FdBC) | Verified |
+| TestReferencePrice, a made-up price | [`0xd8Bd4b82415ecd13798e6463D67c62A4d3FBA64E`](https://testnet.qmsscan.io/address/0xd8Bd4b82415ecd13798e6463D67c62A4d3FBA64E) | Verified |
+| SwapentaTokenPictures | [`0xa7413277b4B43cedDE2612AC39D9bD96f2C3A72A`](https://testnet.qmsscan.io/address/0xa7413277b4B43cedDE2612AC39D9bD96f2C3A72A) | Verified |
 
 ### Outside test tokens
 

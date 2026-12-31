@@ -87,7 +87,7 @@ Test tokens have no value, so no real funds are at risk on the current deploymen
 - Only the MetaMask app on iPhone has been used on the live network. Other wallets are untested.
 - USDT, USDC, WETH and WBTC in the app are outside test tokens. One wallet can mint any amount of them, which can empty their pools. See [docs/new-tokens.md](docs/new-tokens.md).
 - Not tested: many users at once, real or long network outages, and a wide range of real phones.
-- The source of the pool, Token Creator, curve, price and picture contracts is not verified on QMSScan yet. Their code was compared with this repository and matches.
+- The source of the Token Creator, curve, price and picture contracts was verified on QMSScan on 31 December 2026, as an exact match. The source of the pool contracts, and of tokens created on the curve, is not verified there yet. The code of the pools listed in the README was compared with this repository and matches.
 
 ## Before any mainnet launch
 
