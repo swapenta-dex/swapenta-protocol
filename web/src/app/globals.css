@@ -137,3 +137,6 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; heigh
 h2.part { font-size: 1.5rem; margin-bottom: 8px; } h3 { margin: 0; font-size: 1.0625rem; font-weight: 650; } h3.group { margin: 12px 0 4px; color: var(--muted); }
 [data-old] .coin { opacity: 0.6; } .headline.small b { font-size: 1.5rem; }
 .part + .note { margin-bottom: 12px; }
+
+.coin.created { overflow: hidden; } .coin.created.big { width: 76px; height: 76px; }
+.button.file { cursor: pointer; } .hidden-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; } .button.file:has(+ .hidden-file:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; } .button.file:has(+ .hidden-file:disabled) { color: var(--muted); }

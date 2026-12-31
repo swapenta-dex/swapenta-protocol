@@ -6,6 +6,7 @@ import { usePrices } from "@/lib/activity";
 import { amount, parseAmount, plainDigits, units, price, shortAddress } from "@/lib/format";
 import { useTokens } from "@/lib/created";
 import { decimalsOf, idOf, tokenCreator, unitOf, type Market as MarketName, type Token } from "@/lib/network";
+import { usePicture } from "@/lib/pictures";
 import { dollars, realCoins, useMarketPrices } from "@/lib/market";
 import { Modal } from "./Modal";
 
@@ -73,8 +74,14 @@ const faces: Record<string, [color: string, drawing: string]> = {
   QMS: ["#5b6cff", "M16 9.5a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6M18.4 18.2l4.6 4.8"],
   tUSD: ["#0f8f86", "M10.5 9.5v7.3a5.5 5.5 0 0 0 11 0V9.5"],
 };
+/** The creator's own picture, or the first letter. The dashed ring stays either way, so it cannot pass for a listed token. */
+function CreatedCoin({ token }: { token: Token }) {
+  const { data } = usePicture(token.address);
+  const [broken, setBroken] = useState<string | null>(null);
+  return <span className="coin created" aria-hidden>{data && data !== broken ? <img src={data} alt="" width={32} height={32} onError={() => setBroken(data)} /> : token.symbol[0].toUpperCase()}</span>;
+}
 export function Coin({ token }: { token: Token }) {
-  if (token.created) return <span className="coin created" aria-hidden>{token.symbol[0].toUpperCase()}</span>; // never a picture, whatever the symbol
+  if (token.created) return <CreatedCoin key={token.address} token={token} />; // never one of our pictures, whatever the symbol
   if (pictures[token.symbol]) return <span className="coin" aria-hidden><img src={pictures[token.symbol]} alt="" width={32} height={32} /></span>;
   const [color, drawing] = faces[token.symbol] ?? ["#54658c", "M16 11v10M11 16h10"];
   return (

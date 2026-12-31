@@ -154,7 +154,7 @@ Errors appear beside the field and say what to do, for example "Use only English
 3. A card shows the name, address, creator, the creator's share of the supply and whether a pool exists.
 4. The user confirms, and the token is kept on that device only.
 
-Created tokens have no logo. The app draws a circle with the first letter, and a mark that shows it was made by a user.
+A created token shows its first letter in a dashed circle, or a [picture chosen by its creator](token-pictures.md) in the same circle, and a mark that shows it was made by a user.
 
 ### Changes in the app
 
@@ -201,7 +201,7 @@ An independent audit is a real cost and would be needed before any mainnet versi
 | 1 | Fee for creating a token | None |
 | 2 | Which tokens can be imported | Only those made by this contract |
 | 3 | A public list of created tokens | No. Own and imported tokens only |
-| 4 | Logos | Not in this version |
+| 4 | Logos | Not in this version. Added later the same day, see [token-pictures.md](token-pictures.md) |
 | 5 | An owner who could pause the creator contract | No owner |
 | 6 | Pools offered in the app | Against tUSD and QMS only |
 

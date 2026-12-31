@@ -5,7 +5,7 @@ import perpsConfig from "@repo/config/perps.json";
 import { perpsRules as readPerps } from "@repo/lib/perps.mjs";
 import type { PerpsRules } from "./perps/venue";
 
-type Contracts = { SwapentaTokenCreator?: Address; SwapentaFactory: Address; SwapentaRouter: Address; WQMS: Address };
+type Contracts = { SwapentaTokenCreator?: Address; SwapentaTokenPictures?: Address; SwapentaFactory: Address; SwapentaRouter: Address; WQMS: Address };
 type Kit = { address: Address; deployer: Address; owner: Address; data: Hex };
 export type Token = { symbol: string; name: string; decimals: number; address: Address; native?: boolean; /** Made by a user with Token Creator, and imported on this device. */ created?: boolean;
   /** Which of the two separate markets it trades in. See lib/markets.mjs. */ market?: Market; /** An old token: its pools stay, and it gets no new ones. */ retired?: boolean;
@@ -53,6 +53,8 @@ export const decimalsOf: Record<string, number> = Object.fromEntries(tokens.map(
  * The variable exists for tests on a local copy of the network. It is never set for a published build.
  */
 export const tokenCreator: Address | null = isTestnet ? (contracts.SwapentaTokenCreator ?? (process.env.NEXT_PUBLIC_TOKEN_CREATOR as Address | undefined) ?? null) : null;
+/** Null until its contract is deployed and recorded, like the one above. Created tokens then show their first letter. */
+export const tokenPictures: Address | null = tokenCreator ? (contracts.SwapentaTokenPictures ?? (process.env.NEXT_PUBLIC_TOKEN_PICTURES as Address | undefined) ?? null) : null;
 
 const imported = new Map<string, Token>();
 /** Lets the rest of the app name an imported token. Listed tokens can never be replaced. */

@@ -10,6 +10,7 @@ import { plainDigits } from "@/lib/format";
 import { chain, native, tokenCreator, unit } from "@/lib/network";
 import { useTx } from "@/lib/tx";
 import { Address } from "./CreatedToken";
+import { TokenPicture } from "./TokenPicture";
 import { TxPanel } from "./TxPanel";
 import { useConnected, WalletButton } from "./Wallet";
 
@@ -126,6 +127,7 @@ function Created({ made, final, tx, onAgain }: { made: { address: Hex20; name: s
         {blocked && <p className="error" role="alert">Your browser blocks storage, so the token cannot be kept on this device. Leave private browsing and import it by its address.</p>}
         <p>If you leave this page, find your token under <Link href="/import">Import a token</Link>.</p>
       </section>
+      {final && <TokenPicture token={made.address} symbol={made.symbol} />}
     </div>
   );
 }

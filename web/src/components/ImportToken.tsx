@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
-import { getAddress, isAddress, type Address as Hex20 } from "viem";
+import { getAddress, isAddress, isAddressEqual, type Address as Hex20 } from "viem";
 import { misleading } from "@repo/lib/created-tokens.mjs";
 import { forgetToken, importToken, listedSymbols, useCreatedInfo, useImported, useMyTokens } from "@/lib/created";
 import { useBlocks } from "@/lib/data";
@@ -11,6 +11,7 @@ import { chain, tokenAt, tokenCreator, tokens } from "@/lib/network";
 import { CreatedFacts } from "./CreatedToken";
 import { NotOpen } from "./CreateToken";
 import { Coin } from "./TokenField";
+import { TokenPicture } from "./TokenPicture";
 import { useConnected } from "./Wallet";
 
 /** The address, or what is wrong with it. Capital letters in an address are a checksum, so a mistyped one is caught. */
@@ -31,6 +32,7 @@ export function ImportToken() {
   const info = useCreatedInfo(listed ? null : address);
   const network = useBlocks();
   const imported = useImported();
+  const { address: user } = useConnected();
   if (!tokenCreator) return <NotOpen title="Import a token" />;
 
   const found = info.data?.found === "created" ? info.data : null;
@@ -72,6 +74,7 @@ export function ImportToken() {
           </>
         )}
       </section>
+      {found && !refused && user && isAddressEqual(user, found.creator) && <TokenPicture key={found.token.address} token={found.token.address} symbol={found.token.symbol} />}
       <Mine onPick={(a) => { setText(a); setAccepted(""); window.scrollTo(0, 0); }} />
       {imported.length > 0 && (
         <section className="card">

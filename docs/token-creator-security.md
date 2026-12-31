@@ -98,8 +98,7 @@ The name check compares look-alike characters, such as `0` with `O` and `D`. It 
 
 ## Not done
 
-- No deployment, and no test with a real wallet.
-- No test of the pages with a real wallet or on a real phone. They were tested in a phone-size browser with a simulated wallet, on a local copy of the network.
+- These results are from before deployment. The later tests with a real wallet are in [testnet-tests-2026-12-31.md](testnet-tests-2026-12-31.md).
 - No check that QMSScan recognises the source of later tokens after one is verified.
 - No independent audit.
 

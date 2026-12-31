@@ -16,8 +16,8 @@ export async function checkNetwork(config, url = config.rpcUrl, now = Date.now()
   const results = [];
   const check = async (name, fn) => {
     try {
-      const [ok, detail] = await fn();
-      results.push({ name, ok, detail });
+      const [ok, detail, skipped] = await fn();
+      results.push({ name, ok, detail, ...(skipped && { skipped }) });
     } catch (err) {
       results.push({ name, ok: false, detail: err.message });
     }
@@ -47,7 +47,14 @@ export async function checkNetwork(config, url = config.rpcUrl, now = Date.now()
   for (const backup of config.backupReadUrls ?? []) {
     await check(`backup ${new URL(backup).host}`, async () => {
       const ask = (method, params = []) => httpProvider(backup).request({ method, params });
-      const [id, number] = [Number(await ask("eth_chainId")), Number(await ask("eth_blockNumber"))];
+      let id, number;
+      try {
+        [id, number] = [Number(await ask("eth_chainId")), Number(await ask("eth_blockNumber"))];
+      } catch (error) {
+        // The explorer limits requests per address, and shared build machines often reach it. That says nothing about the network.
+        if (error.message === "HTTP 429") return [true, "it limited this computer's requests", true];
+        throw error;
+      }
       const behind = Number(latest?.number ?? 0) - number;
       return [id === config.chainId && behind <= MAX_FINALITY_LAG, `chain ${id}, ${Math.max(0, behind)} blocks behind`];
     });
@@ -73,6 +80,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   const results = await checkNetwork(network);
-  for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name}: ${r.detail}`);
+  for (const r of results) console.log(`${r.skipped ? "NOT CHECKED" : r.ok ? "PASS" : "FAIL"}  ${r.name}: ${r.detail}`);
   process.exitCode = results.every((r) => r.ok) ? 0 : 1;
 }

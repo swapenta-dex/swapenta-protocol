@@ -35,7 +35,7 @@ A decentralized exchange on QMS Testnet that follows each trade until the networ
 | Perps | In progress | A practice screen with pretend money. It has no contracts |
 | Testing by people outside the project | In progress | |
 | Token Creator | Implemented, Tested | Fixed supply test tokens. See the [design](docs/token-creator.md) and its [tests](docs/testnet-tests-2026-12-31.md) |
-| Pictures for created tokens | Planned | |
+| Pictures for created tokens | In progress | Built and [tested locally](docs/token-pictures.md). Its contract is not deployed |
 | WalletConnect, Bridge, more networks | Planned | See the [roadmap](ROADMAP.md) |
 | Mainnet | Not available | The tooling refuses it without an audit and a signed approval |
 

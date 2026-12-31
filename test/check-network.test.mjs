@@ -16,6 +16,7 @@ async function run(overrides = {}, backup = null) {
     for await (const c of req) raw += c;
     const { method, params } = JSON.parse(raw);
     const reply = (x) => res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, ...x }));
+    if (req.url === "/backup" && backup.status) return res.writeHead(backup.status).end();
     if (method === "eth_chainId") return reply({ result: hex(req.url === "/backup" ? backup.id : chain.id) });
     if (method === "eth_getCode") return reply({ result: chain.code });
     if (method === "eth_estimateGas")
@@ -51,4 +52,10 @@ test("a backup must be the same chain and close behind", async () => {
   assert.deepEqual(failed(await run({}, { id: config.chainId, behind: 1 })), []);
   assert.equal(failed(await run({}, { id: 1, behind: 1 })).length, 1);
   assert.equal(failed(await run({}, { id: config.chainId, behind: 500 })).length, 1);
+});
+test("a backup that limits requests is reported as not checked, and any other failure still fails", async () => {
+  const limited = await run({}, { status: 429 });
+  assert.deepEqual(failed(limited), []);
+  assert.deepEqual(limited.filter((r) => r.skipped).map((r) => r.name.split(" ")[0]), ["backup"]);
+  assert.equal(failed(await run({}, { status: 500 })).length, 1);
 });

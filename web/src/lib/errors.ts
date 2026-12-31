@@ -16,6 +16,10 @@ const reasons: Record<string, string> = {
   InvalidName: "The contract refused this name. Use English letters, digits and single spaces, up to 32 characters.",
   InvalidSymbol: "The contract refused this symbol. Use 2 to 10 English letters and digits.",
   InvalidSupply: "The contract refused this supply. Use a whole number from 1 to 1,000,000,000,000,000.",
+  NotCreator: "Only the wallet that created this token can change its picture.",
+  NotJpeg: "The contract refused this picture. Choose it again.",
+  TooLarge: "The contract refused this picture because it is too large.",
+  NoPicture: "This token has no picture to remove.",
   AlreadySeeded: "The first pools are already open.",
 };
 

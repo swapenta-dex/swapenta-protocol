@@ -55,7 +55,7 @@ Settings for each network in one place, with a backup for reading. The app is st
 Anyone can create a test token on QMS Testnet and open a pool for it. The supply is fixed, with no owner, no later minting, no transfer tax and no pause. It is a separate contract, and the earlier contracts did not change. See the [design](docs/token-creator.md) and the [tests on testnet](docs/testnet-tests-2026-12-31.md).
 
 - Every created token is marked as made by a user. Swapenta does not review them.
-- Planned: a small picture chosen by the token's creator.
+- In progress: a small [picture](docs/token-pictures.md) chosen by the token's creator. Its contract is not deployed.
 
 ### 4. Testnet bridge between Sepolia and QMS — Planned
 
