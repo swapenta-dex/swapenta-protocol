@@ -5,9 +5,9 @@ import perpsConfig from "@repo/config/perps.json";
 import { perpsRules as readPerps } from "@repo/lib/perps.mjs";
 import type { PerpsRules } from "./perps/venue";
 
-type Contracts = { SwapentaFactory: Address; SwapentaRouter: Address; WQMS: Address };
+type Contracts = { SwapentaTokenCreator?: Address; SwapentaFactory: Address; SwapentaRouter: Address; WQMS: Address };
 type Kit = { address: Address; deployer: Address; owner: Address; data: Hex };
-export type Token = { symbol: string; name: string; decimals: number; address: Address; native?: boolean };
+export type Token = { symbol: string; name: string; decimals: number; address: Address; native?: boolean; /** Made by a user with Token Creator, and imported on this device. */ created?: boolean };
 
 type Entry = {
   config: { environment: string; faucetUrl: string | null; deployer: string | null; treasury: string | null };
@@ -44,6 +44,26 @@ export const tokens: Token[] = [native, ...list.tokens];
 export const unit = tokens.find((t) => t.symbol === list.unit);
 export const decimalsOf: Record<string, number> = Object.fromEntries(tokens.map((t) => [t.address.toLowerCase(), t.decimals]));
 
-export const tokenAt = (address: string) => tokens.find((t) => t.address.toLowerCase() === address.toLowerCase());
+/**
+ * Null until the contract is deployed and recorded. Until then the pages say so and nothing links to them.
+ * The variable exists for tests on a local copy of the network. It is never set for a published build.
+ */
+export const tokenCreator: Address | null = isTestnet ? (contracts.SwapentaTokenCreator ?? (process.env.NEXT_PUBLIC_TOKEN_CREATOR as Address | undefined) ?? null) : null;
+
+const imported = new Map<string, Token>();
+/** Lets the rest of the app name an imported token. Listed tokens can never be replaced. */
+export function register(token: Token) {
+  const key = token.address.toLowerCase();
+  if (tokens.some((t) => t.address.toLowerCase() === key)) return;
+  imported.set(key, token);
+  decimalsOf[key] = token.decimals;
+}
+export const isCreated = (address: string) => imported.has(address.toLowerCase());
+/** What a token is called in balances and links. Created tokens can share a symbol, so they go by address. */
+export const idOf = (token: Token) => (token.created ? token.address.toLowerCase() : token.symbol);
+/** New pools are opened only against these. */
+export const partners = [unit, native].flatMap((t) => (t ? [t] : []));
+
+export const tokenAt = (address: string) => tokens.find((t) => t.address.toLowerCase() === address.toLowerCase()) ?? imported.get(address.toLowerCase());
 export const tokenBySymbol = (s: string | null) => tokens.find((t) => t.symbol === s);
 export const explorer = (kind: "tx" | "address", id: string) => `${chain.blockExplorers!.default.url}/${kind}/${id}`;

@@ -23,7 +23,7 @@ export type TxState = {
 };
 type Approval = { token: Address; symbol: string; spender: Address; amount: bigint };
 type Call = { to: Address; abi: Abi | readonly unknown[]; functionName: string; args: readonly unknown[]; value?: bigint };
-type Request = { title: string; approvals?: Approval[]; call: Call | ((deadline: bigint) => Call) | { to: Address; data: Hex } };
+type Request = { title: string; /** Runs once the transaction has succeeded, before it is final. */ onExecuted?: (receipt: TransactionReceipt) => void; approvals?: Approval[]; call: Call | ((deadline: bigint) => Call) | { to: Address; data: Hex } };
 
 async function deadline(): Promise<bigint> {
   const block = await getPublicClient(config)!.getBlock(); // chain time, since a phone's clock can be wrong
@@ -74,7 +74,7 @@ export function useTx() {
   const refresh = useRefresh();
 
   const execute = useCallback(
-    async ({ title, approvals = [], call }: Request): Promise<boolean> => {
+    async ({ title, approvals = [], call, onExecuted }: Request): Promise<boolean> => {
       const id = ++run.current;
       const show = (next: Partial<TxState>) => run.current === id && setState((s) => ({ ...s!, ...next }));
       setState({ title, done: 1, message: "Checking", busy: true });
@@ -108,6 +108,7 @@ export function useTx() {
 
         const receipt = await confirm(hash);
         show({ done: 4, message: "Executed. Waiting for the network to make it permanent.", busy: false });
+        onExecuted?.(receipt);
         refresh();
         for (let i = 0; i < 600 && run.current === id; i++) {
           const final = await reader.getBlock({ blockTag: "finalized" }).catch(() => null);

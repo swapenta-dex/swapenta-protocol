@@ -4,8 +4,9 @@ import { parseAbi } from "viem";
 import { valueOf } from "@repo/lib/activity.mjs";
 import { useBalances, usePools } from "@/lib/data";
 import { useHistory, usePrices } from "@/lib/activity";
-import { amount, percent, units } from "@/lib/format";
-import { contracts, decimalsOf, explorer, native, tokenAt, tokens, unit } from "@/lib/network";
+import { amount, percent, shortAddress, units } from "@/lib/format";
+import { contracts, decimalsOf, explorer, idOf, isCreated, native, tokenAt, tokens, unit } from "@/lib/network";
+import { useImported } from "@/lib/created";
 import { useTx } from "@/lib/tx";
 import { PoolsWaiting } from "./LiveChain";
 import { TxPanel } from "./TxPanel";
@@ -24,12 +25,15 @@ function Holdings() {
   const balances = useBalances();
   const pools = usePools();
   const prices = usePrices();
+  const imported = useImported();
   const mine = pools.data?.filter((p) => p.shares > 0n) ?? [];
   const value = (raw: bigint, token: string) => valueOf(raw, token, prices, decimalsOf) as number;
-  const inWallet = balances.data ? tokens.reduce((sum, t) => sum + value(balances.data[t.symbol], t.address), 0) : 0;
+  const inWallet = balances.data ? tokens.reduce((sum, t) => sum + value(balances.data[idOf(t)] ?? 0n, t.address), 0) : 0;
   const parts = mine.map((p) => {
     const [a, b] = [(p.shares * p.reserve0) / p.supply, (p.shares * p.reserve1) / p.supply];
-    return { pool: p, a, b, value: value(a, p.token0) + value(b, p.token1) };
+    // Whoever creates a token also sets its first price, so its pools are listed but never counted.
+    const made = isCreated(p.token0) || isCreated(p.token1);
+    return { pool: p, a, b, made, value: made ? 0 : value(a, p.token0) + value(b, p.token1) };
   });
   const inPools = parts.reduce((sum, p) => sum + p.value, 0);
 
@@ -38,25 +42,35 @@ function Holdings() {
       <section>
         <h1>Portfolio</h1>
         {unit && balances.data && pools.data && (
-          <p className="headline"><b className="num">{units(inWallet + inPools)} {unit.symbol}</b><span>At current pool prices. Test tokens have no real value.</span></p>
+          <p className="headline"><b className="num">{units(inWallet + inPools)} {unit.symbol}</b><span>At current pool prices. Test tokens have no real value.{imported.length > 0 && " Tokens created by users are not counted."}</span></p>
         )}
         <ul className="token-list">
           {tokens.map((t) => (
-            <li key={t.symbol}><Coin token={t} /><span><b>{t.symbol}</b> {t.name}</span><span className="num">{balances.data ? amount(balances.data[t.symbol], t.decimals) : ""}</span><span /></li>
+            <li key={t.symbol}><Coin token={t} /><span><b>{t.symbol}</b> {t.name}</span><span className="num">{balances.data ? amount(balances.data[idOf(t)] ?? 0n, t.decimals) : ""}</span><span /></li>
           ))}
         </ul>
+        {imported.length > 0 && (
+          <>
+            <h2 className="gap">Tokens created by users</h2>
+            <ul className="token-list">
+              {imported.map((t) => (
+                <li key={t.address}><Coin token={t} /><span><b>{t.symbol}</b> {t.name}<small>{shortAddress(t.address)}</small></span><span className="num">{balances.data ? amount(balances.data[idOf(t)] ?? 0n, t.decimals) : ""}</span><Link href={`/import?token=${t.address}`}>Details</Link></li>
+              ))}
+            </ul>
+          </>
+        )}
         {balances.data && <Unwrap value={balances.data.WQMS} />}
       </section>
       <section>
         <h2>Pool shares</h2>
         {!pools.data ? <PoolsWaiting pools={pools} /> : !parts.length ? <p className="note">You have not added liquidity yet. <Link href="/liquidity">Add some</Link></p> : (
           <ul className="rows">
-            {parts.map(({ pool, a, b, value }) => {
+            {parts.map(({ pool, a, b, value, made }) => {
               const [x, y] = [tokenAt(pool.token0)!, tokenAt(pool.token1)!];
               return (
                 <li key={pool.address}>
                   <span><b>{x.symbol} and {y.symbol}</b><small>{amount(a, x.decimals)} {x.symbol}, {amount(b, y.decimals)} {y.symbol}</small></span>
-                  <span className="end">{unit && <b className="num">{units(value)} {unit.symbol}</b>}<small>{percent(Number((pool.shares * 1_000_000n) / pool.supply) / 100)} of pool</small></span>
+                  <span className="end">{made ? <small>Not counted</small> : unit && <b className="num">{units(value)} {unit.symbol}</b>}<small>{percent(Number((pool.shares * 1_000_000n) / pool.supply) / 100)} of pool</small></span>
                 </li>
               );
             })}

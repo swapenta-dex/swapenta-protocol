@@ -1,15 +1,17 @@
 "use client";
 import { useMemo, useState } from "react";
+import { poolsFor } from "@repo/lib/created-tokens.mjs";
 import { minusSlippage, plusSlippage, quoteExactIn, quoteExactOut } from "@repo/lib/amm.mjs";
 import { routerAbi } from "@/generated/abis";
 import { useBalances, usePools, useUnreachable } from "@/lib/data";
 import { amount, parseAmount, percent } from "@/lib/format";
-import { contracts, tokenAt, tokenBySymbol, tokens, type Token, faucetUrl, native } from "@/lib/network";
+import { contracts, tokenAt, tokenBySymbol, tokens, type Token, faucetUrl, idOf, isCreated, native } from "@/lib/network";
 import { useSlippage } from "@/lib/settings";
 import { useTx } from "@/lib/tx";
 import { formatUnits, parseEther, type Address } from "viem";
 import { InfoRow } from "./Info";
 import { SlippageButton } from "./Slippage";
+import { CreatedNotice } from "./CreatedToken";
 import { TokenField } from "./TokenField";
 import { TxPanel } from "./TxPanel";
 import { useConnected, WalletButton } from "./Wallet";
@@ -34,14 +36,16 @@ export function SwapCard() {
   const quote = useMemo<Quote | null>(() => {
     if (!typed || !to || !pools.data) return null;
     const find = exact === "in" ? quoteExactIn : quoteExactOut;
-    return find(pools.data, from.address, to.address, typed) as Quote | null;
+    return find(poolsFor(pools.data, isCreated, from.address, to.address), from.address, to.address, typed) as Quote | null;
   }, [typed, to, from, exact, pools.data]);
 
-  const balance = balances.data?.[from.symbol];
+  const balance = balances.data?.[idOf(from)];
   const limit = quote && (exact === "in" ? minusSlippage(quote.amountOut, slippage) : plusSlippage(quote.amountIn, slippage));
   const spend = quote && (exact === "in" ? quote.amountIn : limit!);
   const risky = quote ? quote.impactBps >= 1_000 : false;
-  const riskKey = `${from.symbol}${to?.symbol}${exact}${text}`;
+  const riskKey = `${from.address}${to?.address}${exact}${text}`;
+  const [trusted, setTrusted] = useState(""); // the created token whose warning was accepted
+  const unread = Boolean(to?.created && trusted !== to.address);
 
   const typedToken = exact === "in" ? from : to;
   const tooFine = typedToken ? (text.split(".")[1]?.length ?? 0) > typedToken.decimals : false;
@@ -50,6 +54,7 @@ export function SwapCard() {
     : unreachable ? "Cannot reach the network"
     : pools.isPending ? "Loading pools"
     : !typed ? (tooFine ? `${typedToken!.symbol} allows ${typedToken!.decimals} decimals` : "Enter an amount")
+    : !quote && pools.isPlaceholderData ? "Loading pools"
     : !quote ? "Not enough liquidity for this swap"
     : connected && balance !== undefined && spend! > balance ? `Not enough ${from.symbol}`
     : null;
@@ -57,7 +62,7 @@ export function SwapCard() {
   const other = quote && to ? (exact === "in" ? formatInput(quote.amountOut, to.decimals) : formatInput(quote.amountIn, from.decimals)) : "";
 
   async function swap() {
-    if (!quote || !to || !limit || !address) return;
+    if (!quote || !to || !limit || !address || unread) return;
     const value = from.native ? spend! : 0n;
     const ok = await tx.execute({
       title: `Swap ${amount(quote.amountIn, from.decimals)} ${from.symbol} for ${amount(quote.amountOut, to.decimals)} ${to.symbol}`,
@@ -89,7 +94,7 @@ export function SwapCard() {
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M8 4v15m0 0-4-4m4 4 4-4M16 20V5m0 0-4 4m4-4 4 4" /></svg>
         </button>
         <TokenField
-          label={exact === "in" && quote ? "You receive about" : "You receive"} token={to} value={exact === "out" ? text : other} balance={to && balances.data?.[to.symbol]} balances={balances.data} exclude={from}
+          label={exact === "in" && quote ? "You receive about" : "You receive"} token={to} value={exact === "out" ? text : other} balance={to && balances.data?.[idOf(to)]} balances={balances.data} exclude={from}
           onValue={(v) => (setExact("out"), setText(v))} onToken={setTo}
         />
 
@@ -101,6 +106,12 @@ export function SwapCard() {
             <InfoRow label="Route" hint="The pools your trade passes through. Swapenta picks the route that gives you the most."><dd>{quote.path.map((a) => tokenAt(a)?.symbol).join(" → ")}</dd></InfoRow>
           </dl>
         )}
+        {from.created && <CreatedNotice token={from} />}
+        {to?.created && (
+          <CreatedNotice token={to}>
+            <label className="consent"><input type="checkbox" checked={!unread} onChange={(e) => setTrusted(e.target.checked ? to.address : "")} /><span>I checked the address, and I accept that this token can lose all its pool value.</span></label>
+          </CreatedNotice>
+        )}
         {risky && (
           <label className="consent">
             <input type="checkbox" checked={accepted === riskKey} onChange={(e) => setAccepted(e.target.checked ? riskKey : "")} />
@@ -109,7 +120,7 @@ export function SwapCard() {
         )}
         {!connected && text && problem && problem !== "Enter an amount" && <p className="note" role="status">{problem}</p>}
         {!connected ? <WalletButton wide /> : (
-          <button className="primary" disabled={Boolean(problem) || tx.state?.busy || (risky && accepted !== riskKey)} onClick={swap}>
+          <button className="primary" disabled={Boolean(problem) || tx.state?.busy || unread || (risky && accepted !== riskKey)} onClick={swap}>
             {tx.state?.busy ? "Swapping" : (problem ?? "Swap")}
           </button>
         )}

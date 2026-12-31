@@ -1,23 +1,27 @@
 "use client";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { valueOf } from "@repo/lib/activity.mjs";
 import { usePrices } from "@/lib/activity";
-import { amount, parseAmount, plainDigits, units, price } from "@/lib/format";
-import { decimalsOf, tokens, unit, type Token } from "@/lib/network";
+import { amount, parseAmount, plainDigits, units, price, shortAddress } from "@/lib/format";
+import { useTokens } from "@/lib/created";
+import { decimalsOf, idOf, tokenCreator, unit, type Token } from "@/lib/network";
 import { dollars, realCoins, useMarketPrices } from "@/lib/market";
 import { Modal } from "./Modal";
 
 type Props = {
   label: string; token: Token | undefined; value: string; balance?: bigint; exclude?: Token; onMax?: () => void;
+  /** Which tokens may be chosen here. All of them when left out. */ allow?: (token: Token) => boolean;
   onValue: (text: string) => void; onToken: (token: Token) => void; balances?: Record<string, bigint>;
 };
 
-export function TokenField({ label, token, value, balance, exclude, onMax, onValue, onToken, balances }: Props) {
+export function TokenField({ label, token, value, balance, exclude, onMax, onValue, onToken, balances, allow = () => true }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const prices = usePrices();
+  const choices = useTokens().filter((t) => t.address !== exclude?.address && allow(t));
   const raw = token && parseAmount(value, token.decimals);
-  const worth = token && raw ? (valueOf(raw, token.address, prices, decimalsOf) as number) : 0;
+  const worth = token && raw && !token.created ? (valueOf(raw, token.address, prices, decimalsOf) as number) : 0;
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -42,12 +46,13 @@ export function TokenField({ label, token, value, balance, exclude, onMax, onVal
       )}
       {open && (
         <Modal title="Choose a token" onClose={() => setOpen(false)}>
-          {tokens.filter((t) => t !== exclude).map((t) => (
-            <button key={t.symbol} className="row-button token-row" onClick={() => (onToken(t), setOpen(false))}>
-              <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}</small></span>
-              <span className="end num"><Prices token={t} />{balances && <small>You have {amount(balances[t.symbol] ?? 0n, t.decimals)}</small>}</span>
+          {choices.map((t) => (
+            <button key={idOf(t)} className="row-button token-row" onClick={() => (onToken(t), setOpen(false))}>
+              <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}</small>{t.created && <small className="made">Created by a user, {shortAddress(t.address)}</small>}</span>
+              <span className="end num"><Prices token={t} />{balances && <small>You have {amount(balances[idOf(t)] ?? 0n, t.decimals)}</small>}</span>
             </button>
           ))}
+          {tokenCreator && <Link className="row-button" href="/import">Import a created token</Link>}
           <PriceNote />
         </Modal>
       )}
@@ -62,6 +67,7 @@ const faces: Record<string, [color: string, drawing: string]> = {
   tUSD: ["#0f8f86", "M10.5 9.5v7.3a5.5 5.5 0 0 0 11 0V9.5"],
 };
 export function Coin({ token }: { token: Token }) {
+  if (token.created) return <span className="coin created" aria-hidden>{token.symbol[0].toUpperCase()}</span>; // never a picture, whatever the symbol
   if (pictures[token.symbol]) return <span className="coin" aria-hidden><img src={pictures[token.symbol]} alt="" width={32} height={32} /></span>;
   const [color, drawing] = faces[token.symbol] ?? ["#54658c", "M16 11v10M11 16h10"];
   return (
@@ -75,14 +81,14 @@ export function Coin({ token }: { token: Token }) {
 export function Price({ token, long }: { token: Token; long?: boolean }) {
   const value = usePrices()[token.address.toLowerCase()];
   if (!unit || value === undefined) return null;
-  if (token === unit) return long ? <span>Pools count prices in {unit.symbol}</span> : null;
+  if (token.address === unit.address) return long ? <span>Pools count prices in {unit.symbol}</span> : null;
   return long ? <span>Our pools: 1 {token.symbol} = {price(value)} {unit.symbol}</span> : <small>Pool {price(value)} {unit.symbol}</small>;
 }
 
 /** The real price of the coin a test token is named after. */
 export function Market({ token, long }: { token: Token; long?: boolean }) {
   const { data, isPending } = useMarketPrices();
-  const real = realCoins[token.symbol];
+  const real = token.created ? undefined : realCoins[token.symbol];
   if (!real) return long ? null : <span className="muted">No market price</span>;
   const price = data?.prices[token.symbol];
   if (!price) return long ? null : <span className="muted">{isPending ? "Loading" : "Unavailable"}</span>;

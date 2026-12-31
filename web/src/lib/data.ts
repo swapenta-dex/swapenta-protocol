@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { erc20Abi, zeroAddress, type Address } from "viem";
 import { useConnection, usePublicClient } from "wagmi";
 import { factoryAbi, kitAbi, pairAbi } from "@/generated/abis";
-import { chain, contracts, kit, tokens, type Token } from "./network";
+import { useImported } from "./created";
+import { chain, contracts, idOf, kit, partners, tokens, type Token } from "./network";
 
 export type Pool = {
   address: Address; token0: Address; token1: Address; reserve0: bigint; reserve1: bigint; supply: bigint; shares: bigint;
@@ -27,23 +28,30 @@ export function useUnreachable({ data, isError, failureCount }: { data: unknown;
   return empty && (isError || failureCount > 0 || slow);
 }
 
-/** Pools between listed tokens only. Anyone can create a pool, so unlisted ones are never shown. */
+/**
+ * Pools between listed tokens, and between an imported token and tUSD or QMS. Anyone can create a pool, so others
+ * are never shown.
+ */
 export function usePools() {
   const client = usePublicClient();
   const { address: user } = useConnection();
+  const imported = useImported();
+  const wanted = [...pairs, ...imported.flatMap((t) => partners.map((p) => [t, p] as const))];
+  const id = (a: Token, b: Token) => a.address + b.address;
   return useQuery({
-    queryKey: ["pools", chain.id, user],
+    queryKey: ["pools", chain.id, user, imported.map((t) => t.address).join()],
+    placeholderData: (previous, query) => (query?.queryKey[2] === user ? previous : undefined), // never another account's shares
     refetchInterval: 8_000,
     queryFn: async (): Promise<Pool[]> => {
-      const missing = pairs.filter(([a, b]) => !known.has(a.symbol + b.symbol));
+      const missing = wanted.filter(([a, b]) => !known.has(id(a, b)));
       const found = await client!.multicall({
         allowFailure: false,
         contracts: missing.map(([a, b]) => ({ address: contracts.SwapentaFactory, abi: factoryAbi, functionName: "getPair", args: [a.address, b.address] }) as const),
       });
-      found.forEach((pair, i) => pair !== zeroAddress && known.set(missing[i][0].symbol + missing[i][1].symbol, pair));
+      found.forEach((pair, i) => pair !== zeroAddress && known.set(id(missing[i][0], missing[i][1]), pair));
 
-      const live = pairs.flatMap(([a, b]) => {
-        const address = known.get(a.symbol + b.symbol);
+      const live = wanted.flatMap(([a, b]) => {
+        const address = known.get(id(a, b));
         if (!address) return [];
         const [token0, token1] = a.address.toLowerCase() < b.address.toLowerCase() ? [a, b] : [b, a];
         return [{ address, token0: token0.address, token1: token1.address }];
@@ -66,22 +74,24 @@ export function usePools() {
   });
 }
 
-/** Balances by token symbol. */
+/** Balances by `idOf` a token. */
 export function useBalances() {
   const client = usePublicClient();
   const { address: user } = useConnection();
+  const imported = useImported();
   return useQuery({
-    queryKey: ["balances", chain.id, user],
+    queryKey: ["balances", chain.id, user, imported.map((t) => t.address).join()],
+    placeholderData: (previous, query) => (query?.queryKey[2] === user ? previous : undefined), // never another account's
     enabled: Boolean(user),
     refetchInterval: 8_000,
     queryFn: async () => {
-      const listed = tokens.filter((t) => !t.native);
+      const listed = [...tokens.filter((t) => !t.native), ...imported];
       const [nativeBalance, wrapped, rest] = await Promise.all([
         client!.getBalance({ address: user! }),
         client!.readContract({ address: contracts.WQMS, abi: erc20Abi, functionName: "balanceOf", args: [user!] }),
         client!.multicall({ contracts: listed.map((t) => ({ address: t.address, abi: erc20Abi, functionName: "balanceOf", args: [user!] }) as const) }),
       ]);
-      const out: Record<string, bigint> = Object.fromEntries(listed.map((t, i) => [t.symbol, rest[i].status === "success" ? (rest[i].result as bigint) : 0n]));
+      const out: Record<string, bigint> = Object.fromEntries(listed.map((t, i) => [idOf(t), rest[i].status === "success" ? (rest[i].result as bigint) : 0n]));
       for (const t of tokens) if (t.native) out[t.symbol] = nativeBalance;
       out.WQMS = wrapped;
       return out;

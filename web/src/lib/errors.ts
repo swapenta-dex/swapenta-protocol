@@ -13,6 +13,9 @@ const reasons: Record<string, string> = {
   ERC20InsufficientBalance: "Your balance is too low for this amount.",
   InsufficientLiquidityMinted: "This amount is too small to add. Try a larger one.",
   InsufficientLiquidityBurned: "This amount is too small to remove. Try a larger one.",
+  InvalidName: "The contract refused this name. Use English letters, digits and single spaces, up to 32 characters.",
+  InvalidSymbol: "The contract refused this symbol. Use 2 to 10 English letters and digits.",
+  InvalidSupply: "The contract refused this supply. Use a whole number from 1 to 1,000,000,000,000,000.",
   AlreadySeeded: "The first pools are already open.",
 };
 

@@ -1,31 +1,46 @@
 "use client";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type CSSProperties } from "react";
 import { formatUnits, parseEther, type Address } from "viem";
 import { minusSlippage } from "@repo/lib/amm.mjs";
 import { routerAbi } from "@/generated/abis";
 import { reservesOf, samePool, useBalances, usePools, useUnreachable, type Pool } from "@/lib/data";
-import { amount, parseAmount, percent } from "@/lib/format";
-import { contracts, tokenAt, tokenBySymbol, tokens, type Token } from "@/lib/network";
+import { amount, parseAmount, percent, price } from "@/lib/format";
+import { importedTokens, useImported } from "@/lib/created";
+import { contracts, idOf, partners, tokenAt, tokenBySymbol, tokens, type Token } from "@/lib/network";
+import { mayOpenPool } from "@repo/lib/created-tokens.mjs";
 import { useSlippage } from "@/lib/settings";
 import { useTx } from "@/lib/tx";
 import { SlippageButton } from "./Slippage";
 import { PoolsWaiting } from "./LiveChain";
+import { CreatedNotice } from "./CreatedToken";
 import { TokenField } from "./TokenField";
 import { TxPanel } from "./TxPanel";
 import { useConnected, WalletButton } from "./Wallet";
 
 const GAS_RESERVE = parseEther("0.01");
+const same = (x?: Token, y?: Token) => x?.address === y?.address;
+const allowed = (x: Token, y: Token) => mayOpenPool(x.address, y.address, partners.map((t) => t.address));
+/** A symbol for listed tokens, an address for created ones. */
+const named = (text: string | null) => tokenBySymbol(text) ?? importedTokens().find((t) => idOf(t) === text?.toLowerCase());
 
 export function LiquidityCard() {
   const params = useSearchParams();
-  const [a, setA] = useState<Token | undefined>(() => tokenBySymbol(params.get("a")) ?? tokens[0]);
-  const [b, setB] = useState<Token | undefined>(() => tokenBySymbol(params.get("b")) ?? tokenBySymbol("tUSD") ?? tokens[1]);
+  const [a, setA] = useState<Token | undefined>(() => named(params.get("a")) ?? tokens[0]);
+  const [b, setB] = useState<Token | undefined>(() => named(params.get("b")) ?? tokenBySymbol("tUSD") ?? tokens[1]);
   const [mode, setMode] = useState<"add" | "remove">(params.get("remove") === null ? "add" : "remove");
   const pools = usePools();
   const unreachable = useUnreachable(pools);
   const pool = a && b && pools.data?.find((p) => samePool(p, a, b));
   const tx = useTx();
+  useImported(); // names the tokens again once an import arrives
+  const missing = [params.get("a"), params.get("b")].find((t) => t && /^0x[0-9a-f]{40}$/i.test(t) && !named(t));
+  // A created token pairs only with tUSD or QMS, so choosing one moves the other side when needed.
+  const choose = (set: (t: Token) => void, other: Token | undefined, setOther: (t: Token) => void) => (t: Token) => {
+    set(t);
+    if (other && (t.created || other.created) && !allowed(t, other)) setOther(partners.find((p) => !same(p, t))!);
+  };
   return (
     <div className="stack">
       <section className="panel">
@@ -34,8 +49,9 @@ export function LiquidityCard() {
           <button aria-pressed={mode === "add"} onClick={() => setMode("add")}>Add</button>
           <button aria-pressed={mode === "remove"} onClick={() => setMode("remove")}>Remove</button>
         </div>
+        {missing && <p className="note">This link names a token you have not imported. <Link href={`/import?token=${missing}`}>Check it first</Link></p>}
         {mode === "add"
-          ? <Add key={`${a?.symbol}${b?.symbol}`} a={a} b={b} setA={setA} setB={setB} pool={pool || undefined} loading={!pools.data} unreachable={unreachable} tx={tx} />
+          ? <Add key={`${a?.address}${b?.address}`} a={a} b={b} setA={choose(setA, b, setB)} setB={choose(setB, a, setA)} pool={pool || undefined} loading={!pools.data || pools.isPlaceholderData} unreachable={unreachable} tx={tx} />
           : !pools.data ? <PoolsWaiting pools={pools} />
           : <Remove pools={pools.data.filter((p) => p.shares > 0n)} preferred={pool || undefined} tx={tx} />}
       </section>
@@ -68,12 +84,12 @@ function Add({ a, b, setA, setB, pool, loading, unreachable, tx }: { a?: Token; 
     if (!open || text.side === side) return text[side];
     return value && token ? amount(value, token.decimals, 9).replaceAll(",", "").replace("<", "") : "";
   };
-  const over = (t?: Token, v?: bigint | null) => connected && t && v && balances.data && v + (t.native ? GAS_RESERVE : 0n) > balances.data[t.symbol];
-  const problem = !a || !b ? "Choose two tokens" : unreachable ? "Cannot reach the network" : loading ? "Loading pools" : !valueA || !valueB ? "Enter an amount"
+  const over = (t?: Token, v?: bigint | null) => connected && t && v && balances.data && v + (t.native ? GAS_RESERVE : 0n) > (balances.data[idOf(t)] ?? 0n);
+  const problem = !a || !b ? "Choose two tokens" : unreachable ? "Cannot reach the network" : loading ? "Loading pools" : !pool && !allowed(a, b) ? "New pools need tUSD or QMS" : !valueA || !valueB ? "Enter an amount"
     : over(a, valueA) ? `Not enough ${a.symbol}` : over(b, valueB) ? `Not enough ${b.symbol}` : null;
 
   async function add() {
-    if (!a || !b || !valueA || !valueB || !address) return;
+    if (!a || !b || !valueA || !valueB || !address || (!pool && !allowed(a, b))) return;
     const min = (v: bigint) => (open ? minusSlippage(v, slippage) : v);
     const ok = await tx.execute({
       title: `Add ${amount(valueA, a.decimals)} ${a.symbol} and ${amount(valueB, b.decimals)} ${b.symbol}`,
@@ -86,24 +102,26 @@ function Add({ a, b, setA, setB, pool, loading, unreachable, tx }: { a?: Token; 
     if (ok) setText({ side: "a", a: "", b: "" });
   }
   const max = (side: "a" | "b", t: Token) => {
-    const raw = balances.data![t.symbol];
+    const raw = balances.data![idOf(t)] ?? 0n;
     const spendable = t.native ? (raw > GAS_RESERVE * 2n ? raw - GAS_RESERVE * 2n : 0n) : raw;
     setText((s) => ({ ...s, side, [side]: formatUnits(spendable, t.decimals) }));
   };
 
   return (
     <>
-      <TokenField label="First token" token={a} value={shown("a")} balance={a && balances.data?.[a.symbol]} balances={balances.data} exclude={b}
+      <TokenField label="First token" token={a} value={shown("a")} balance={a && balances.data?.[idOf(a)]} balances={balances.data} exclude={b} allow={b && b.created ? (t) => allowed(t, b) : undefined}
         onValue={(v) => setText((s) => ({ ...s, side: "a", a: v }))} onToken={setA} onMax={a && (() => max("a", a))} />
-      <TokenField label="Second token" token={b} value={shown("b")} balance={b && balances.data?.[b.symbol]} balances={balances.data} exclude={a}
+      <TokenField label="Second token" token={b} value={shown("b")} balance={b && balances.data?.[idOf(b)]} balances={balances.data} exclude={a} allow={a && a.created ? (t) => allowed(t, a) : undefined}
         onValue={(v) => setText((s) => ({ ...s, side: "b", b: v }))} onToken={setB} onMax={b && (() => max("b", b))} />
-      {a && b && !loading && !open && <p className="note">This pool does not exist yet. You will create it, and your two amounts set its first price.</p>}
+      {[a, b].map((t) => t?.created && <CreatedNotice key={t.address} token={t} />)}
+      {a && b && !loading && !open && allowed(a, b) && <p className="note">This pool does not exist yet. You will create it, and your two amounts set its first price.</p>}
       {open && valueA && a ? (
         <dl className="preview">
           <div><dt>Your share of the pool</dt><dd>{percent(shareAfter(pool, (valueA * pool.supply) / ra))}</dd></div>
           <div><dt>You earn</dt><dd>0.25% of each swap, by share</dd></div>
         </dl>
       ) : null}
+      {!open && !loading && a && b && valueA && valueB && allowed(a, b) ? <dl className="preview"><div><dt>First price</dt><dd>1 {a.symbol} = {price(Number(formatUnits(valueB, b.decimals)) / Number(formatUnits(valueA, a.decimals)))} {b.symbol}</dd></div></dl> : null}
       <p className="note">If the two prices drift apart, you can end up with less than if you had held the tokens.</p>
       {!connected ? <WalletButton wide /> : (
         <button className="primary" disabled={Boolean(problem) || tx.state?.busy} onClick={add}>{tx.state?.busy ? "Adding" : (problem ?? "Add liquidity")}</button>

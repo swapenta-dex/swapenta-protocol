@@ -52,7 +52,7 @@ Settings for each network in one place, with a backup for reading. The app is st
 
 ### 3. Token Creator — In Progress
 
-The [design](docs/token-creator.md) is approved. The contract is written and tested locally. It is not deployed, and the app does not offer it.
+The [design](docs/token-creator.md) is approved. The contract is written and tested locally. It is not deployed. The create and import pages are built and stay closed until it is.
 
 - Anyone could create an experimental ERC-20 token on QMS Testnet, then open a pool for it.
 - Proposed rules: fixed supply, no owner, no later minting, no transfer tax and no pause.

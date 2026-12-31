@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePools } from "@/lib/data";
-import { amount, percent } from "@/lib/format";
-import { explorer, tokenAt } from "@/lib/network";
+import { amount, percent, shortAddress } from "@/lib/format";
+import { explorer, idOf, tokenAt, unit } from "@/lib/network";
 import { PoolsWaiting } from "./LiveChain";
 import { Coin } from "./TokenField";
 
@@ -15,11 +15,13 @@ export function PoolList() {
     <ul className="pools">
       {open.map((p) => {
         const [x, y] = [tokenAt(p.token0)!, tokenAt(p.token1)!];
-        const [t0, t1, r0, r1] = x.symbol === "tUSD" ? [y, x, p.reserve1, p.reserve0] : [x, y, p.reserve0, p.reserve1];
-        const query = `a=${t0.symbol}&b=${t1.symbol}`;
+        const [t0, t1, r0, r1] = x.address === unit?.address ? [y, x, p.reserve1, p.reserve0] : [x, y, p.reserve0, p.reserve1];
+        const query = `a=${idOf(t0)}&b=${idOf(t1)}`;
+        const made = [t0, t1].find((t) => t.created);
         return (
           <li key={p.address}>
             <h2><Coin token={t0} /><Coin token={t1} /> {t0.symbol} and {t1.symbol}</h2>
+            {made && <p className="made">Created by a user, not reviewed. Address {shortAddress(made.address)}</p>}
             <dl>
               <div><dt>In the pool</dt><dd>{amount(r0, t0.decimals)} {t0.symbol}<br />{amount(r1, t1.decimals)} {t1.symbol}</dd></div>
               <div><dt>Your share</dt><dd>{p.shares ? percent(Number((p.shares * 1_000_000n) / p.supply) / 100) : "None"}</dd></div>

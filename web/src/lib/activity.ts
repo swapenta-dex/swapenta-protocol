@@ -4,9 +4,10 @@ import { useMemo } from "react";
 import type { Address, Hex } from "viem";
 import { useConnection, usePublicClient } from "wagmi";
 import { decodeLogs, pricesIn, summarize } from "@repo/lib/activity.mjs";
+import { listedPools, withCreatedPrices } from "@repo/lib/created-tokens.mjs";
 import { useBlocks, usePools, type Pool } from "./data";
 import { amount } from "./format";
-import { chain, contracts, decimalsOf, explorerApi, kit, tokenAt, unit } from "./network";
+import { chain, contracts, decimalsOf, explorerApi, isCreated, kit, tokenAt, tokenCreator, unit } from "./network";
 import { recent } from "./recent";
 
 type RawLog = { address: Address; blockNumber: Hex; timeStamp: Hex; logIndex: Hex; transactionHash: Hex; data: Hex; topics: (Hex | null)[] };
@@ -50,7 +51,11 @@ export function usePoolEvents() {
 
 export function usePrices(): Record<string, number> {
   const { data } = usePools();
-  return useMemo(() => (unit && data ? pricesIn(unit.address, data, decimalsOf) : {}), [data]);
+  return useMemo(() => {
+    if (!unit || !data) return {};
+    const listed = pricesIn(unit.address, listedPools(data, isCreated), decimalsOf);
+    return withCreatedPrices(listed, data, isCreated, decimalsOf);
+  }, [data]);
 }
 
 export type HistoryItem = { hash: Hex; title: string; time: number; state: "waiting" | "failed" | "executed" | "final" };
@@ -80,6 +85,7 @@ export function useHistory() {
           return [{ ...base, title }];
         }
         if (kit && to === kit.address.toLowerCase()) return [{ ...base, title: tx.methodId === "0x4e71d92d" ? "Got test tokens" : "Opened the first pools" }];
+        if (tokenCreator && to === tokenCreator.toLowerCase()) return [{ ...base, title: "Created a test token" }];
         return [];
       });
       const known = new Set(txs.map((t) => t.hash));

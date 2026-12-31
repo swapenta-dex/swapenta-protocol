@@ -1,6 +1,6 @@
 # Token Creator: design
 
-**Status: In Progress.** The owner approved this design and its six recommendations on 31 December 2026. The contract is written and tested on a local computer. **It is not deployed**, and the app does not use it yet. Results are in [token-creator-security.md](token-creator-security.md).
+**Status: In Progress.** The owner approved this design and its six recommendations on 31 December 2026. The contract is written and tested on a local computer. **It is not deployed**. The pages are built, and they say "not open yet" until a deployed address is recorded. Results are in [token-creator-security.md](token-creator-security.md).
 
 ## Summary
 

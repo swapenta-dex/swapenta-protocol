@@ -15,7 +15,7 @@ The deployed contracts and their addresses did not change.
 - Wallet pictures in the connect window. Names are shortened, and pictures are never loaded from the internet.
 - Checks that refuse two networks with the same chain ID, and a real-money network filed as a testnet.
 
-- Token Creator contract with its tests. It is not deployed and the app does not use it.
+- Token Creator: the contract, its tests, and pages to create and import a token. The contract is not deployed, so the pages say "not open yet" and nothing links to them.
 
 ### Fixed
 
@@ -33,6 +33,7 @@ The deployed contracts and their addresses did not change.
 
 ### Changed
 
+- The app opens new pools only when one side is tUSD or QMS. All five existing pools already follow this.
 - GitHub Actions updated to checkout 7.0.1, setup-node 7.2.0 and setup-python 7.1.0, pinned to exact commits.
 
 ## Version 6, 31 December 2026

@@ -1,4 +1,5 @@
 "use client";
+import { listedPools } from "@repo/lib/created-tokens.mjs";
 import { useState } from "react";
 import { encodeFunctionData, parseAbi } from "viem";
 import { dailyVolume, totals, valueOf } from "@repo/lib/activity.mjs";
@@ -6,7 +7,7 @@ import { pairAbi } from "@/generated/abis";
 import { usePoolEvents, usePrices, type PoolEvent } from "@/lib/activity";
 import { useBlocks, usePools, type Pool } from "@/lib/data";
 import { amount, units } from "@/lib/format";
-import { decimalsOf, multicall3, operators, tokenAt, unit } from "@/lib/network";
+import { decimalsOf, isCreated, multicall3, operators, tokenAt, unit } from "@/lib/network";
 import { useTx } from "@/lib/tx";
 import { TxPanel } from "./TxPanel";
 import { useConnected } from "./Wallet";
@@ -16,15 +17,18 @@ const worth = (raw: bigint, token: string, prices: Record<string, number>) => va
 export function Analytics() {
   const pools = usePools();
   const events = usePoolEvents();
+  // The same figures for everyone: tokens imported on this device are left out.
+  const listed = pools.data && (listedPools(pools.data, isCreated) as Pool[]);
+  const shown = events.data?.filter((e) => listed?.some((p) => p.address === e.pool.address));
   const prices = usePrices();
   const blocks = useBlocks();
   if (pools.isError || events.isError || blocks.isError) return <><h1>Analytics</h1><p className="note">The network or its explorer did not answer. Figures return when it does.</p></>;
-  if (!pools.data || !events.data || !blocks.data || !unit) return <><h1>Analytics</h1><p className="note">Loading</p></>;
+  if (!listed || !shown || !blocks.data || !unit) return <><h1>Analytics</h1><p className="note">Loading</p></>;
 
   const now = Number(blocks.data.timestamp);
-  const t = totals(events.data, now, prices, decimalsOf) as { volume: number; volumeDay: number; trades: number; tradesDay: number };
-  const liquidity = pools.data.reduce((sum, p) => sum + worth(p.reserve0, p.token0, prices) + worth(p.reserve1, p.token1, prices), 0);
-  const days = dailyVolume(events.data, now, 14, prices, decimalsOf) as Day[];
+  const t = totals(shown, now, prices, decimalsOf) as { volume: number; volumeDay: number; trades: number; tradesDay: number };
+  const liquidity = listed.reduce((sum, p) => sum + worth(p.reserve0, p.token0, prices) + worth(p.reserve1, p.token1, prices), 0);
+  const days = dailyVolume(shown, now, 14, prices, decimalsOf) as Day[];
 
   return (
     <div className="stack roomy">
@@ -41,8 +45,8 @@ export function Analytics() {
         </dl>
       </section>
       <VolumeChart days={days} />
-      <PoolTable pools={pools.data} events={events.data} prices={prices} now={now} />
-      <Treasury pools={pools.data} />
+      <PoolTable pools={listed} events={shown} prices={prices} now={now} />
+      <Treasury pools={listed} />
     </div>
   );
 }

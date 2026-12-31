@@ -1,10 +1,11 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { parseEther } from "viem";
 import { kitAbi } from "@/generated/abis";
 import { useBalances, useBlocks, useKit } from "@/lib/data";
 import { amount, plainDigits } from "@/lib/format";
-import { chain, explorer, faucetUrl, isTestnet, kit, native, tokens } from "@/lib/network";
+import { chain, explorer, faucetUrl, isTestnet, kit, native, tokenCreator, tokens } from "@/lib/network";
 import { useTx } from "@/lib/tx";
 import { Coin, PriceNote, Prices } from "./TokenField";
 import { TxPanel } from "./TxPanel";
@@ -35,6 +36,13 @@ export function TokenDesk() {
         </ul>
         <PriceNote />
       </section>
+      {tokenCreator && (
+        <section className="card">
+          <h2>Tokens created by users</h2>
+          <p>Make your own test token, or use one that someone else made with Swapenta.</p>
+          <p className="pair"><Link className="button" href="/create">Create a token</Link><Link className="button" href="/import">Import a token</Link></p>
+        </section>
+      )}
       {isTestnet && kit && (
         <section className="card">
           <h2>Get test tokens</h2>
