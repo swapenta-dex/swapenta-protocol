@@ -25,7 +25,7 @@ If the wallet stays on another network, a notice says so, and nothing can be sen
 
 ## Links
 
-The formats are in `lib/wallets.mjs` and come from each wallet's documentation, read on 31 December 2026. None has been opened on a phone yet.
+The formats are in `lib/wallets.mjs` and come from each wallet's documentation, read on 31 December 2026. The MetaMask link was opened from Safari on an iPhone on 31 December 2026 and reached the same page. The other three have not been opened on a phone yet.
 
 | Wallet | Documentation |
 |---|---|

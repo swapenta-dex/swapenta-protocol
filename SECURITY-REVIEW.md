@@ -16,7 +16,7 @@ The web app received a limited check: slippage limits, token approvals, security
 | Check | Expected | Actual | Result | Date |
 |---|---|---|---|---|
 | Contract tests, with security and fuzz tests | 66 pass | 66 pass | PASS | 31 December 2026 |
-| Tests for the shared code and security scripts | 59 pass | 59 pass | PASS | 31 December 2026 |
+| Tests for the shared code and security scripts | 60 pass | 60 pass | PASS | 31 December 2026 |
 | Deeper fuzz run, 20,000 inputs per fuzz test | No failure | No failure | PASS | 29 December 2026 |
 | Invariants, 200,000 random actions for each of 5 rules | No failure | No failure | PASS | 29 December 2026 |
 | Slither | No unreviewed high or medium result | None. 22 results, with all 7 high and medium ones reviewed | PASS | 31 December 2026 |
@@ -38,6 +38,7 @@ The five rules are: a pool can always cover what it owes, the value of a pool sh
 | Finality tracking | Ends at Final | Final | PASS |
 | Add liquidity | LP shares rise | They rose | PASS |
 | Remove 25% of liquidity | Shares fall by 25% | 25.00% | PASS |
+| Swap while the wallet is on another network | Refused, nothing sent | Refused, nothing sent | PASS |
 | Price services down on the perps page | Practice trading pauses | It paused | PASS |
 | Nine pages at four screen widths | No sideways scrolling | None | PASS |
 | Swap, add and remove while the network is down | A clear message, nothing sent | Message shown, nothing sent | PASS |

@@ -52,6 +52,8 @@ Settings for each network in one place, with a backup for reading. The app is st
 
 ### 3. Token Creator — Planned
 
+The [design](docs/token-creator.md) is written and waits for approval. No contract exists.
+
 - Anyone could create an experimental ERC-20 token on QMS Testnet, then open a pool for it.
 - Proposed rules: fixed supply, no owner, no later minting, no transfer tax and no pause.
 - Clear labels for unverified tokens, and warnings about copied names.

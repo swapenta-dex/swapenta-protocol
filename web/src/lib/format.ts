@@ -33,3 +33,6 @@ export const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 /** A display total in the unit token. */
 export const units = (value: number) =>
   value === 0 ? "0" : value < 0.01 ? "<0.01" : value.toLocaleString("en-US", { maximumFractionDigits: value < 1_000 ? 2 : 0 });
+
+/** A price keeps five significant digits, so 1.0033 is not shown as 1. */
+export const price = (value: number) => value.toLocaleString("en-US", { maximumSignificantDigits: Math.max(5, Math.trunc(Math.abs(value)).toString().length) });

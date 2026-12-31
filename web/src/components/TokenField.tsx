@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import { valueOf } from "@repo/lib/activity.mjs";
 import { usePrices } from "@/lib/activity";
-import { amount, parseAmount, plainDigits, units } from "@/lib/format";
+import { amount, parseAmount, plainDigits, units, price } from "@/lib/format";
 import { decimalsOf, tokens, unit, type Token } from "@/lib/network";
 import { dollars, realCoins, useMarketPrices } from "@/lib/market";
 import { Modal } from "./Modal";
@@ -73,10 +73,10 @@ export function Coin({ token }: { token: Token }) {
 
 /** What one token costs in our own pools. Test pools do not follow the market, so this is never shown in dollars. */
 export function Price({ token, long }: { token: Token; long?: boolean }) {
-  const price = usePrices()[token.address.toLowerCase()];
-  if (!unit || price === undefined) return null;
+  const value = usePrices()[token.address.toLowerCase()];
+  if (!unit || value === undefined) return null;
   if (token === unit) return long ? <span>Pools count prices in {unit.symbol}</span> : null;
-  return long ? <span>Our pools: 1 {token.symbol} = {units(price)} {unit.symbol}</span> : <small>Pool {units(price)} {unit.symbol}</small>;
+  return long ? <span>Our pools: 1 {token.symbol} = {price(value)} {unit.symbol}</span> : <small>Pool {price(value)} {unit.symbol}</small>;
 }
 
 /** The real price of the coin a test token is named after. */
