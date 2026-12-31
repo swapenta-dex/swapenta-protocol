@@ -1,43 +1,70 @@
 # Internal security review
 
-Date of review: 29 December 2026
+Reviewed: 29 December 2026. Checks repeated: 31 December 2026, for version 6.
 Network: QMS Testnet
 
 > This was an internal review, carried out with the help of AI. **It is not an independent security audit.** Swapenta has not been audited and holds no audit certificate. The contracts must not be used with real funds.
 
 ## Scope
 
-The review covered the factory, pair, LP token, router, pricing library and wrapped QMS contracts as deployed on QMS Testnet. The code of the live contracts was compared with this repository and matches it.
+The review covered the factory, pair, LP token, router, pricing library and wrapped QMS contracts as deployed on QMS Testnet. Those contracts have not changed since.
 
 The web app received a limited check: slippage limits, token approvals, security headers and exposed secrets. The perps section is a demo with no contracts, so it was outside the scope.
 
-## Method and results
+## Results
 
-| Check | Result |
-|---|---|
-| Contract tests | 66 of 66 pass, including security tests and fuzz tests |
-| Deeper fuzz run | 20,000 random inputs per fuzz test, no failure |
-| Invariant tests | 200,000 random actions for each of 5 core rules, no failure |
-| Static analysis | Slither run and every result reviewed |
-| Production dependencies | No known vulnerability reported by `npm audit` |
+| Check | Expected | Actual | Result | Date |
+|---|---|---|---|---|
+| Contract tests, with security and fuzz tests | 66 pass | 66 pass | PASS | 31 December 2026 |
+| Tests for the shared code and security scripts | 49 pass | 49 pass | PASS | 31 December 2026 |
+| Deeper fuzz run, 20,000 inputs per fuzz test | No failure | No failure | PASS | 29 December 2026 |
+| Invariants, 200,000 random actions for each of 5 rules | No failure | No failure | PASS | 29 December 2026 |
+| Slither | No unreviewed high or medium result | None. 22 results, with all 7 high and medium ones reviewed | PASS | 31 December 2026 |
+| Live contracts compared with this code | 9 match | 9 match | PASS | 31 December 2026 |
+| Secrets in the files and the history | None | None | PASS | 31 December 2026 |
+| Known vulnerable packages | None | None, after one package was updated | PASS | 31 December 2026 |
 
-62 of the 66 tests are in this repository. The other four were written for this review and are being kept private for now.
+62 of the 66 contract tests are in this repository. The other four were written for this review and are being kept private for now. Slither's one high result is a pattern used on purpose; the reasons are in [phase-2.md](docs/phase-2.md).
 
-The five core rules are: a pool can always cover what it owes, the value of a pool share does not fall through trading, the router keeps no funds, the treasury receives exactly its fixed share, and a pool never empties completely.
+The five rules are: a pool can always cover what it owes, the value of a pool share does not fall through trading, the router keeps no funds, the treasury receives exactly its fixed share, and a pool never empties completely.
+
+### The app, with a test wallet on a local copy of the network, 31 December 2026
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| Connect a wallet | Address shown | Address shown | PASS |
+| Decline a request | Nothing is sent | Nothing was sent | PASS |
+| Swap 100 tUSDC to tUSDT | 98.912801 as quoted | 98.912801 | PASS |
+| Finality tracking | Ends at Final | Final | PASS |
+| Add liquidity | LP shares rise | They rose | PASS |
+| Remove 25% of liquidity | Shares fall by 25% | 25.00% | PASS |
+| Price services down on the perps page | Practice trading pauses | It paused | PASS |
+| Nine pages at four screen widths | No sideways scrolling | None | PASS |
 
 ## Observations
 
 The review found no critical or high severity issue. That does not prove that none exists. It recorded five observations:
 
-| # | Area | Severity | Plan |
+| # | Area | Severity | Status |
 |---|---|---|---|
-| 1 | Restrictions that outside token issuers can place on their own tokens may affect withdrawals from pools holding them | Medium for mainnet | Priority for version 2 |
-| 2 | Handling of unusually large token balances | Low | Version 2 |
-| 3 | Tokens that charge a fee on transfer | Low | Version 2 and token listing rules |
-| 4 | Rounding in very small pools | Informational | Version 2 |
-| 5 | Wording about withdrawals on the website | Low | Corrected |
+| 1 | Restrictions that outside token issuers can place on their own tokens may affect withdrawals from pools holding them | Medium for mainnet | Open. Priority for version 2 |
+| 2 | Handling of unusually large token balances | Low | Open. Version 2 |
+| 3 | Tokens that charge a fee on transfer | Low | Open. Version 2 and token listing rules |
+| 4 | Rounding in very small pools | Informational | Open. Version 2 |
+| 5 | Wording about withdrawals on the website | Low | Fixed on 29 December 2026 |
 
 Test tokens have no value, so no real funds are at risk on the current deployment. Technical details will be shared with an independent auditor, and published once the issues are resolved.
+
+## Remaining limitations
+
+- No independent person has reviewed the contracts.
+- The treasury is a single wallet, not a multi-signature wallet. It can receive fees and name its successor. It cannot touch the pools.
+- The contracts cannot be changed. Fixes need a new version at new addresses.
+- The app depends on one public RPC and one explorer.
+- The site's content security policy still allows inline scripts, which the framework uses.
+- Only the MetaMask app on iPhone has been used on the live network. Other wallets are untested.
+- Not tested: many users at once, long network outages, and a wide range of real phones.
+- The source of the five pool contracts is not verified on QMSScan yet. Their code was compared with this repository and matches.
 
 ## Before any mainnet launch
 

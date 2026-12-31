@@ -13,6 +13,6 @@ Tested with a mock wallet on a local node: missing wallet, wrong account, empty 
 
 **Website.** In Cloudflare, open the `swapenta` Pages project and its Deployments list. Open the menu beside an earlier deployment and choose the rollback option. No upload is needed.
 
-**Code.** Releases are tagged. `git checkout site-v5` shows the code before the token pictures and market prices; `git revert <commit>` undoes one change and keeps the history.
+**Code.** Releases are tagged. `git checkout before-v6` shows the code before the token pictures and market prices; `git revert <commit>` undoes one change and keeps the history.
 
 **Contracts.** They cannot be changed or rolled back. A new version means new addresses, and the old pools keep working.

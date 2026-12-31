@@ -1,0 +1,70 @@
+# Roadmap
+
+What exists today is in the [README](README.md#features-and-their-status). Everything on this page is **Planned** unless marked otherwise. Planned means no code exists yet and nothing here is a promise. Each step is built, tested, documented and approved by the owner before the next one starts.
+
+## Now
+
+| Step | Status |
+|---|---|
+| Security checks on every push, changelog and rollback instructions | Implemented |
+| Testing by people outside the project | In progress |
+
+## 90-day plan, from January 2027
+
+Dates move if an audit, an oracle or a network reset requires it.
+
+### Days 1 to 30: other people's hands
+
+- Invite at least 25 testers from outside the project and record what stops them.
+- Fix the ten most common problems. Publish the list.
+- Show QMS's own finality more clearly: how long each trade took to become final.
+- Target: 100 swaps by at least 25 wallets that are not ours.
+
+### Days 31 to 60: harder to break
+
+- Publish a threat model and an audit package: scope, invariants, known risks.
+- Contracts reviewed by someone who did not write them. Fix and redeploy if needed.
+- Monitoring that compares pool balances with the contracts' own accounts and reports any difference.
+- Target: no open high or medium findings from the review.
+
+### Days 61 to 90: ready to decide
+
+- Request quotes for an independent audit and choose one.
+- Agree with the QMS team which wrapped token and stable assets are official.
+- Perps: only if an oracle is confirmed on QMS, a testnet pilot with test tokens at 5x to 10x. Otherwise it stays a practice screen.
+- Target: a written go or no-go for mainnet, based on the audit.
+
+## Planned expansion
+
+These follow in this order. They have no dates, and none may delay the plan above.
+
+### 1. Network registry — Planned
+
+Settings for each network in one place, with a backup RPC. It prepares the app for more than one network.
+
+### 2. Wider EVM wallet support — Planned
+
+- Candidates: MetaMask, Rabby, Coinbase Wallet, Trust Wallet, OKX Wallet, Rainbow, Zerion, and phone wallets through WalletConnect.
+- Discovery of installed wallets through EIP-6963 is already implemented. Only the MetaMask app on iPhone has been tested.
+- A compatibility report will name the device, date and result for each wallet. A wallet is listed as supported only after a real test.
+
+### 3. Token Creator — Planned
+
+- Anyone could create an experimental ERC-20 token on QMS Testnet, then open a pool for it.
+- Proposed rules: fixed supply, no owner, no later minting, no transfer tax and no pause.
+- Clear labels for unverified tokens, and warnings about copied names.
+- It would be a new, separate contract. The current contracts would stay as they are.
+
+### 4. Testnet bridge between Sepolia and QMS — Planned
+
+- Test assets only.
+- It would depend on a group of validators, so it would **not** be trustless, and the app would say so.
+- It needs servers that are always on, independent validators, transfer limits and an emergency stop for new transfers. It starts only when those exist.
+
+### 5. More EVM networks — Planned
+
+Ethereum, BNB Chain, Arbitrum, Base and Polygon are possibilities. None is supported today, and a network is named as supported only after its integration has been tested.
+
+## Not promised
+
+No mainnet launch, no project token and no reward are promised.
