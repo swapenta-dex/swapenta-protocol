@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { poolsFor } from "@repo/lib/created-tokens.mjs";
+import { tradeMarket, tradePools } from "@repo/lib/markets.mjs";
 import { minusSlippage, plusSlippage, quoteExactIn, quoteExactOut } from "@repo/lib/amm.mjs";
 import { routerAbi } from "@/generated/abis";
 import { useBalances, usePools, useUnreachable } from "@/lib/data";
@@ -10,6 +11,7 @@ import { useSlippage } from "@/lib/settings";
 import { useTx } from "@/lib/tx";
 import { formatUnits, parseEther, type Address } from "viem";
 import { InfoRow } from "./Info";
+import { OutsideNotice } from "./OutsideNotice";
 import { SlippageButton } from "./Slippage";
 import { CreatedNotice } from "./CreatedToken";
 import { TokenField } from "./TokenField";
@@ -36,9 +38,11 @@ export function SwapCard() {
   const quote = useMemo<Quote | null>(() => {
     if (!typed || !to || !pools.data) return null;
     const find = exact === "in" ? quoteExactIn : quoteExactOut;
-    return find(poolsFor(pools.data, isCreated, from.address, to.address), from.address, to.address, typed) as Quote | null;
+    return find(tradePools(poolsFor(pools.data, isCreated, from.address, to.address), tokenAt, from, to), from.address, to.address, typed) as Quote | null;
   }, [typed, to, from, exact, pools.data]);
 
+  const crossing = to ? tradeMarket(from, to) : null;
+  const market = crossing === "both" ? undefined : ((crossing ?? "new") as "new" | "old");
   const balance = balances.data?.[idOf(from)];
   const limit = quote && (exact === "in" ? minusSlippage(quote.amountOut, slippage) : plusSlippage(quote.amountIn, slippage));
   const spend = quote && (exact === "in" ? quote.amountIn : limit!);
@@ -51,6 +55,7 @@ export function SwapCard() {
   const tooFine = typedToken ? (text.split(".")[1]?.length ?? 0) > typedToken.decimals : false;
   const problem =
     !to ? "Choose a token"
+    : crossing === "both" ? "Swap to QMS first"
     : unreachable ? "Cannot reach the network"
     : pools.isPending ? "Loading pools"
     : !typed ? (tooFine ? `${typedToken!.symbol} allows ${typedToken!.decimals} decimals` : "Enter an amount")
@@ -82,7 +87,7 @@ export function SwapCard() {
       <section className="panel">
         <header><h1>Swap</h1><SlippageButton /></header>
         <TokenField
-          label={exact === "out" && quote ? "You pay about" : "You pay"} token={from} value={exact === "in" ? text : other} balance={balance} balances={balances.data} exclude={to}
+          label={exact === "out" && quote ? "You pay about" : "You pay"} token={from} value={exact === "in" ? text : other} balance={balance} balances={balances.data} exclude={to} market={market}
           onValue={(v) => (setExact("in"), setText(v))} onToken={setFrom}
           onMax={() => {
             const spendable = from.native ? (balance! > GAS_RESERVE ? balance! - GAS_RESERVE : 0n) : balance!;
@@ -94,7 +99,7 @@ export function SwapCard() {
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M8 4v15m0 0-4-4m4 4 4-4M16 20V5m0 0-4 4m4-4 4 4" /></svg>
         </button>
         <TokenField
-          label={exact === "in" && quote ? "You receive about" : "You receive"} token={to} value={exact === "out" ? text : other} balance={to && balances.data?.[idOf(to)]} balances={balances.data} exclude={from}
+          label={exact === "in" && quote ? "You receive about" : "You receive"} token={to} value={exact === "out" ? text : other} balance={to && balances.data?.[idOf(to)]} balances={balances.data} exclude={from} market={market}
           onValue={(v) => (setExact("out"), setText(v))} onToken={setTo}
         />
 
@@ -106,6 +111,8 @@ export function SwapCard() {
             <InfoRow label="Route" hint="The pools your trade passes through. Swapenta picks the route that gives you the most."><dd>{quote.path.map((a) => tokenAt(a)?.symbol).join(" → ")}</dd></InfoRow>
           </dl>
         )}
+        {crossing === "both" && <p className="note">{from.symbol} and {to!.symbol} trade in separate markets, each with its own prices. Swap {from.symbol} to QMS, then QMS to {to!.symbol}.</p>}
+        <OutsideNotice tokens={[from, to]} />
         {from.created && <CreatedNotice token={from} />}
         {to?.created && (
           <CreatedNotice token={to}>

@@ -1,0 +1,10 @@
+{
+  "about": "Test tokens on QMS Testnet that Swapenta did not make. Read from the network on 31 December 2026. They are the tokens traded on QWAP. The QMS documentation we read does not list these addresses. One wallet can mint any amount of each.",
+  "issuer": "0xD83a953b8af73e9198e58f23F0ca46c0A8D87Dff",
+  "testnet": [
+    { "symbol": "USDT", "name": "Test USDT", "chainName": "Tether USD", "decimals": 6, "address": "0x5D1386fC130143F92511bC2D18124D3E414ed429", "codeHash": "0x4a6af5d3e4f58b8b52a8f60157fcc64440c0b4856b89d195b60190a768dffe15" },
+    { "symbol": "USDC", "name": "Test USDC", "chainName": "USD Coin", "decimals": 6, "address": "0xDd4D61DF875cc613E1372c78827a5F4C2741bf11", "codeHash": "0xe99aaea4db88aa9d18971c706ee57aa91099d04dcb126f16f3ca9f8a96fc44b5" },
+    { "symbol": "WETH", "name": "Test WETH", "chainName": "Wrapped Ether", "decimals": 18, "address": "0x43D7c8434A5290a32C8725224870ad6f85132a31", "codeHash": "0xf65bf38c6b28cc34a99a88a4a62763c6811aa0750e99d6eb829e79cf913dc830" },
+    { "symbol": "WBTC", "name": "Test WBTC", "chainName": "Wrapped Bitcoin", "decimals": 8, "address": "0x5eBfE302200a5b22E182a5C0D10444Fe44b2A678", "codeHash": "0xf059c9f7db9f0f1556ae43cac1ce28ca45ba07170e0fad052a0d3b5253ff8c03" }
+  ]
+}

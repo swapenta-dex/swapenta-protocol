@@ -5,9 +5,10 @@ import type { Address, Hex } from "viem";
 import { useConnection, usePublicClient } from "wagmi";
 import { decodeLogs, pricesIn, summarize } from "@repo/lib/activity.mjs";
 import { listedPools, withCreatedPrices } from "@repo/lib/created-tokens.mjs";
+import { marketOf } from "@repo/lib/markets.mjs";
 import { useBlocks, usePools, type Pool } from "./data";
 import { amount } from "./format";
-import { chain, contracts, decimalsOf, explorerApi, isCreated, kit, tokenAt, tokenCreator, unit } from "./network";
+import { chain, contracts, decimalsOf, explorerApi, isCreated, kit, tokenAt, tokenCreator, unitOf, type Market } from "./network";
 import { recent } from "./recent";
 
 type RawLog = { address: Address; blockNumber: Hex; timeStamp: Hex; logIndex: Hex; transactionHash: Hex; data: Hex; topics: (Hex | null)[] };
@@ -49,13 +50,21 @@ export function usePoolEvents() {
   });
 }
 
-export function usePrices(): Record<string, number> {
+/** Pools of one market. Prices, totals and statistics never look at the other one. */
+export const poolsIn = (market: Market, pools: Pool[]) => pools.filter((p) => marketOf(tokenAt(p.token0)!, tokenAt(p.token1)!) === market);
+
+/** A pool with less than one USDC or tUSD on that side sets no price. */
+const LEAST = 1;
+
+/** What each token costs in this market's own pools, in its unit. QMS has a separate price in each market. */
+export function usePrices(market: Market): Record<string, number> {
   const { data } = usePools();
   return useMemo(() => {
+    const unit = unitOf[market];
     if (!unit || !data) return {};
-    const listed = pricesIn(unit.address, listedPools(data, isCreated), decimalsOf);
-    return withCreatedPrices(listed, data, isCreated, decimalsOf);
-  }, [data]);
+    const own = poolsIn(market, data);
+    return withCreatedPrices(pricesIn(unit.address, listedPools(own, isCreated), decimalsOf, LEAST), own, isCreated, decimalsOf);
+  }, [data, market]);
 }
 
 export type HistoryItem = { hash: Hex; title: string; time: number; state: "waiting" | "failed" | "executed" | "final" };

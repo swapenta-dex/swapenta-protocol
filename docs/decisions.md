@@ -52,3 +52,7 @@
 ## 31 December 2026: a backup that only reads
 
 QMS has one official RPC. The QMSScan explorer also answers RPC calls, and its results matched the RPC for pools, balances, code and receipts. It does not answer `finalized` or gas estimates, so it is used for reading only, after the RPC fails. We chose this over a second provider because none is documented by QMS. The cost: during an outage the figures depend on the explorer, and the app says so.
+
+## 31 December 2026: outside test tokens, and two markets
+
+The owner chose to list the test tokens used elsewhere on QMS Testnet, and to keep our first ones as old tokens. The new ones pair with QMS only: against tUSD, which is free, one daily claim took 91 of 100 USDC from a pool in a test. Prices and totals are kept apart because 1 QMS is worth about 353 tUSD in the old pools, a figure that means nothing for the new tokens.

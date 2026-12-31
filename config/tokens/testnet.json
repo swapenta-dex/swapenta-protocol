@@ -1,5 +1,8 @@
 {
-  "unit": "tUSD",
+  "units": {
+    "new": "USDC",
+    "old": "tUSD"
+  },
   "kit": {
     "address": "0xD79d548465882CB323d8916A9366aD5880968D72",
     "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
@@ -8,34 +11,75 @@
   },
   "tokens": [
     {
-      "symbol": "tUSDT",
+      "symbol": "USDT",
       "name": "Test USDT",
       "decimals": 6,
-      "address": "0x27ceFDFD653B5305159e8c9aF8C6462796372863"
+      "address": "0x5D1386fC130143F92511bC2D18124D3E414ed429",
+      "market": "new",
+      "issuer": "0xD83a953b8af73e9198e58f23F0ca46c0A8D87Dff"
     },
     {
-      "symbol": "tUSDC",
+      "symbol": "USDC",
       "name": "Test USDC",
       "decimals": 6,
-      "address": "0xa41fa867f8d93eA298b1b6cC3241B0880666E0f1"
+      "address": "0xDd4D61DF875cc613E1372c78827a5F4C2741bf11",
+      "market": "new",
+      "issuer": "0xD83a953b8af73e9198e58f23F0ca46c0A8D87Dff"
     },
     {
-      "symbol": "tETH",
-      "name": "Test ETH",
+      "symbol": "WETH",
+      "name": "Test WETH",
       "decimals": 18,
-      "address": "0xeAc91730f8fc637B73491CD814CD86b9336e7018"
+      "address": "0x43D7c8434A5290a32C8725224870ad6f85132a31",
+      "market": "new",
+      "issuer": "0xD83a953b8af73e9198e58f23F0ca46c0A8D87Dff"
     },
     {
-      "symbol": "tBTC",
-      "name": "Test BTC",
+      "symbol": "WBTC",
+      "name": "Test WBTC",
       "decimals": 8,
-      "address": "0xeB953A37C4e5AB93E1E5c4ee30fdAB513826EC12"
+      "address": "0x5eBfE302200a5b22E182a5C0D10444Fe44b2A678",
+      "market": "new",
+      "issuer": "0xD83a953b8af73e9198e58f23F0ca46c0A8D87Dff"
     },
     {
       "symbol": "tUSD",
       "name": "Test USD",
       "decimals": 6,
-      "address": "0xf27B542087336Bc8c5E25E1b1CC39b77347e0397"
+      "address": "0xf27B542087336Bc8c5E25E1b1CC39b77347e0397",
+      "market": "old"
+    },
+    {
+      "symbol": "tUSDT",
+      "name": "Test USDT",
+      "decimals": 6,
+      "address": "0x27ceFDFD653B5305159e8c9aF8C6462796372863",
+      "market": "old",
+      "retired": true
+    },
+    {
+      "symbol": "tUSDC",
+      "name": "Test USDC",
+      "decimals": 6,
+      "address": "0xa41fa867f8d93eA298b1b6cC3241B0880666E0f1",
+      "market": "old",
+      "retired": true
+    },
+    {
+      "symbol": "tETH",
+      "name": "Test ETH",
+      "decimals": 18,
+      "address": "0xeAc91730f8fc637B73491CD814CD86b9336e7018",
+      "market": "old",
+      "retired": true
+    },
+    {
+      "symbol": "tBTC",
+      "name": "Test BTC",
+      "decimals": 8,
+      "address": "0xeB953A37C4e5AB93E1E5c4ee30fdAB513826EC12",
+      "market": "old",
+      "retired": true
     }
   ]
 }

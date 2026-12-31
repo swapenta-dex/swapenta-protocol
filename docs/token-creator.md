@@ -162,13 +162,7 @@ The app reads its tokens from a fixed list when it is built. Imported tokens wou
 
 Created tokens would have pools against tUSD or QMS only, so that routes stay short and predictable. This is a rule of our app. The live factory accepts any pair, and it cannot be changed.
 
-The rule covers listed tokens too:
-
-| Pair | New pool in the app |
-|---|---|
-| Any token with tUSD | Allowed. All five exist already |
-| QMS with tUSDT, tUSDC, tETH or tBTC | Allowed |
-| tUSDT, tUSDC, tETH and tBTC with each other, 6 pairs | Not allowed |
+Listed tokens have their own rules, in [new-tokens.md](new-tokens.md).
 
 Existing pools, liquidity and swaps are not affected. A swap from tUSDC to tUSDT still goes through tUSD.
 

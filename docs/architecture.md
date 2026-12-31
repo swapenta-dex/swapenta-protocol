@@ -42,6 +42,10 @@ The browser is told by a content security policy to contact only these addresses
 
 Each network has its own file in `config/networks/`, token list in `config/tokens/` and addresses in `deployments/`. `npm run build` gathers them into `web/src/generated/networks.json`, which is the only place the app reads them from. The app is built for one network at a time. Mainnet is switched off, and the deployment tooling refuses it until there is a published audit, matching code and a signed approval from the owner.
 
+### Two markets
+
+New and old test tokens never share a price, a total or a trade. `lib/markets.mjs` decides which tokens may pair and which market a pool belongs to. The reasons are in [new-tokens.md](new-tokens.md).
+
 ### Adding a network
 
 1. Confirm the chain ID, RPC, explorer and shared contracts in the network's official documentation.

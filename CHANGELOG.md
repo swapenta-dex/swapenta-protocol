@@ -8,6 +8,7 @@ The deployed contracts and their addresses did not change.
 
 ### Added
 
+- USDT, USDC, WETH and WBTC, four outside test tokens on QMS Testnet, with pools against QMS only and a warning about their issuer. The first test tokens move to "Old tokens" with their pools unchanged. Details are in [docs/new-tokens.md](docs/new-tokens.md).
 - Network registry: each network is described by its own files, and the app and tools read them all. QMS Testnet is still the only supported network.
 - Backup for reading. When the network's RPC does not answer, balances, pools and quotes come from the QMSScan explorer, and every page says so. Finality is never taken from the backup.
 - Links that open the current page inside MetaMask, Trust Wallet, OKX Wallet or Coinbase Wallet on a phone. Wallets not tried on the live site are marked "Not tested yet".
@@ -34,7 +35,8 @@ The deployed contracts and their addresses did not change.
 
 ### Changed
 
-- The app opens new pools only when one side is tUSD or QMS. This applies to every token, not only to created ones. All five existing pools already follow it, and swaps between other tokens still work through tUSD.
+- New pools: outside test tokens pair only with QMS, created tokens with tUSD or QMS, and old tokens get no new ones. All five existing pools stay.
+- Prices, portfolio totals and statistics are counted apart for the new and the old tokens.
 - GitHub Actions updated to checkout 7.0.1, setup-node 7.2.0 and setup-python 7.1.0, pinned to exact commits.
 
 ## Version 6, 31 December 2026

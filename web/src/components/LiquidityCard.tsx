@@ -8,20 +8,22 @@ import { routerAbi } from "@/generated/abis";
 import { reservesOf, samePool, useBalances, usePools, useUnreachable, type Pool } from "@/lib/data";
 import { amount, parseAmount, percent, price } from "@/lib/format";
 import { importedTokens, useImported } from "@/lib/created";
-import { contracts, idOf, partners, tokenAt, tokenBySymbol, tokens, type Token } from "@/lib/network";
-import { mayOpenPool } from "@repo/lib/created-tokens.mjs";
+import { contracts, idOf, native, partners, tokenAt, tokenBySymbol, tokens, type Token } from "@/lib/network";
+import { fits, mayOpen, refusal, tradeMarket } from "@repo/lib/markets.mjs";
 import { useSlippage } from "@/lib/settings";
 import { useTx } from "@/lib/tx";
 import { SlippageButton } from "./Slippage";
 import { PoolsWaiting } from "./LiveChain";
 import { CreatedNotice } from "./CreatedToken";
+import { OutsideNotice } from "./OutsideNotice";
 import { TokenField } from "./TokenField";
 import { TxPanel } from "./TxPanel";
 import { useConnected, WalletButton } from "./Wallet";
 
 const GAS_RESERVE = parseEther("0.01");
 const same = (x?: Token, y?: Token) => x?.address === y?.address;
-const allowed = (x: Token, y: Token) => mayOpenPool(x.address, y.address, partners.map((t) => t.address));
+/** The token to put beside this one when the other choice does not go with it. */
+const partnerFor = (t: Token) => [native, ...partners].find((p) => !same(p, t) && fits(p, t))!;
 /** A symbol for listed tokens, an address for created ones. */
 const named = (text: string | null) => tokenBySymbol(text) ?? importedTokens().find((t) => idOf(t) === text?.toLowerCase());
 
@@ -36,10 +38,10 @@ export function LiquidityCard() {
   const tx = useTx();
   useImported(); // names the tokens again once an import arrives
   const missing = [params.get("a"), params.get("b")].find((t) => t && /^0x[0-9a-f]{40}$/i.test(t) && !named(t));
-  // A created token pairs only with tUSD or QMS, so choosing one moves the other side when needed.
+  // Each token has few partners, so choosing one moves the other side when they do not go together.
   const choose = (set: (t: Token) => void, other: Token | undefined, setOther: (t: Token) => void) => (t: Token) => {
     set(t);
-    if (other && (t.created || other.created) && !allowed(t, other)) setOther(partners.find((p) => !same(p, t))!);
+    if (other && !fits(t, other)) setOther(partnerFor(t));
   };
   return (
     <div className="stack">
@@ -69,7 +71,11 @@ function Add({ a, b, setA, setB, pool, loading, unreachable, tx }: { a?: Token; 
   const [slippage] = useSlippage();
   const balances = useBalances();
   const { connected, address } = useConnected();
+  const market = a && b ? (((m) => (m === "both" ? undefined : (m ?? "new")))(tradeMarket(a, b)) as "new" | "old" | undefined) : undefined;
   const open = pool && pool.supply > 0n;
+  const refused = a && b && !open && !mayOpen(a, b) ? refusal(a, b) : null;
+  const [accepted, setAccepted] = useState(false); // the risk of a token that one wallet can mint
+  const outside = [a, b].some((t) => t?.issuer);
   const [ra, rb] = open && a ? reservesOf(pool, a) : [0n, 0n];
 
   // In an open pool one amount decides the other. In a new pool the two amounts set the starting price.
@@ -85,11 +91,11 @@ function Add({ a, b, setA, setB, pool, loading, unreachable, tx }: { a?: Token; 
     return value && token ? amount(value, token.decimals, 9).replaceAll(",", "").replace("<", "") : "";
   };
   const over = (t?: Token, v?: bigint | null) => connected && t && v && balances.data && v + (t.native ? GAS_RESERVE : 0n) > (balances.data[idOf(t)] ?? 0n);
-  const problem = !a || !b ? "Choose two tokens" : unreachable ? "Cannot reach the network" : loading ? "Loading pools" : !open && !allowed(a, b) ? "New pools need tUSD or QMS" : !valueA || !valueB ? "Enter an amount"
+  const problem = !a || !b ? "Choose two tokens" : unreachable ? "Cannot reach the network" : loading ? "Loading pools" : refused ? refused : !valueA || !valueB ? "Enter an amount"
     : over(a, valueA) ? `Not enough ${a.symbol}` : over(b, valueB) ? `Not enough ${b.symbol}` : null;
 
   async function add() {
-    if (!a || !b || !valueA || !valueB || !address || (!open && !allowed(a, b))) return;
+    if (!a || !b || !valueA || !valueB || !address || refused || (outside && !accepted)) return;
     const min = (v: bigint) => (open ? minusSlippage(v, slippage) : v);
     const ok = await tx.execute({
       title: `Add ${amount(valueA, a.decimals)} ${a.symbol} and ${amount(valueB, b.decimals)} ${b.symbol}`,
@@ -109,22 +115,26 @@ function Add({ a, b, setA, setB, pool, loading, unreachable, tx }: { a?: Token; 
 
   return (
     <>
-      <TokenField label="First token" token={a} value={shown("a")} balance={a && balances.data?.[idOf(a)]} balances={balances.data} exclude={b} allow={b && b.created ? (t) => allowed(t, b) : undefined}
+      <TokenField label="First token" token={a} value={shown("a")} balance={a && balances.data?.[idOf(a)]} balances={balances.data} exclude={b} market={market} allow={b?.created ? (t) => fits(t, b) : undefined}
         onValue={(v) => setText((s) => ({ ...s, side: "a", a: v }))} onToken={setA} onMax={a && (() => max("a", a))} />
-      <TokenField label="Second token" token={b} value={shown("b")} balance={b && balances.data?.[idOf(b)]} balances={balances.data} exclude={a} allow={a && a.created ? (t) => allowed(t, a) : undefined}
+      <TokenField label="Second token" token={b} value={shown("b")} balance={b && balances.data?.[idOf(b)]} balances={balances.data} exclude={a} market={market} allow={a?.created ? (t) => fits(t, a) : undefined}
         onValue={(v) => setText((s) => ({ ...s, side: "b", b: v }))} onToken={setB} onMax={b && (() => max("b", b))} />
+      <OutsideNotice tokens={[a, b]}>
+        <label className="consent"><input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} /><span>I accept that the issuer can create more at any time and take the QMS I add.</span></label>
+      </OutsideNotice>
+      {[a, b].some((t) => t?.retired) && <p className="note">This is an old token. Its pool still works, and you can withdraw your liquidity at any time.</p>}
       {[a, b].map((t) => t?.created && <CreatedNotice key={t.address} token={t} />)}
-      {a && b && !loading && !open && allowed(a, b) && <p className="note">This pool does not exist yet. You will create it, and your two amounts set its first price.</p>}
+      {a && b && !loading && !open && !refused && <p className="note">This pool does not exist yet. You will create it, and your two amounts set its first price. No official price exists for test tokens, and if yours differs from other places, others will trade against it.</p>}
       {open && valueA && a ? (
         <dl className="preview">
           <div><dt>Your share of the pool</dt><dd>{percent(shareAfter(pool, (valueA * pool.supply) / ra))}</dd></div>
           <div><dt>You earn</dt><dd>0.25% of each swap, by share</dd></div>
         </dl>
       ) : null}
-      {!open && !loading && a && b && valueA && valueB && allowed(a, b) ? <dl className="preview"><div><dt>First price</dt><dd>1 {a.symbol} = {price(Number(formatUnits(valueB, b.decimals)) / Number(formatUnits(valueA, a.decimals)))} {b.symbol}</dd></div></dl> : null}
+      {!open && !loading && a && b && valueA && valueB && !refused ? <dl className="preview"><div><dt>First price</dt><dd>1 {a.symbol} = {price(Number(formatUnits(valueB, b.decimals)) / Number(formatUnits(valueA, a.decimals)))} {b.symbol}</dd></div></dl> : null}
       <p className="note">If the two prices drift apart, you can end up with less than if you had held the tokens.</p>
       {!connected ? <WalletButton wide /> : (
-        <button className="primary" disabled={Boolean(problem) || tx.state?.busy} onClick={add}>{tx.state?.busy ? "Adding" : (problem ?? "Add liquidity")}</button>
+        <button className="primary" disabled={Boolean(problem) || tx.state?.busy || (outside && !accepted)} onClick={add}>{tx.state?.busy ? "Adding" : (problem ?? "Add liquidity")}</button>
       )}
     </>
   );
@@ -158,7 +168,7 @@ function Remove({ pools, preferred, tx }: { pools: Pool[]; preferred?: Pool; tx:
     <>
       <label className="select">Pool
         <select value={pool.address} onChange={(e) => setChosen(e.target.value as Address)}>
-          {pools.map((p) => <option key={p.address} value={p.address}>{tokenAt(p.token0)!.symbol} and {tokenAt(p.token1)!.symbol}</option>)}
+          {pools.map((p) => { const [x, y] = [tokenAt(p.token0)!, tokenAt(p.token1)!]; return <option key={p.address} value={p.address}>{x.symbol} and {y.symbol}{(x.retired || y.retired) && ", old"}</option>; })}
         </select>
       </label>
       <label className="range">Amount to remove <output>{share}%</output>

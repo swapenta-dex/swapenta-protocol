@@ -4,10 +4,10 @@ import { useState } from "react";
 import { encodeFunctionData, parseAbi } from "viem";
 import { dailyVolume, totals, valueOf } from "@repo/lib/activity.mjs";
 import { pairAbi } from "@/generated/abis";
-import { usePoolEvents, usePrices, type PoolEvent } from "@/lib/activity";
+import { poolsIn, usePoolEvents, usePrices, type PoolEvent } from "@/lib/activity";
 import { useBlocks, usePools, type Pool } from "@/lib/data";
 import { amount, units } from "@/lib/format";
-import { decimalsOf, isCreated, multicall3, operators, tokenAt, unit } from "@/lib/network";
+import { contracts, decimalsOf, isCreated, multicall3, operators, tokenAt, unitOf, type Market } from "@/lib/network";
 import { useTx } from "@/lib/tx";
 import { TxPanel } from "./TxPanel";
 import { useConnected } from "./Wallet";
@@ -17,24 +17,40 @@ const worth = (raw: bigint, token: string, prices: Record<string, number>) => va
 export function Analytics() {
   const pools = usePools();
   const events = usePoolEvents();
-  // The same figures for everyone: tokens imported on this device are left out.
-  const listed = pools.data && (listedPools(pools.data, isCreated) as Pool[]);
-  const shown = events.data?.filter((e) => listed?.some((p) => p.address === e.pool.address));
-  const prices = usePrices();
   const blocks = useBlocks();
   if (pools.isError || events.isError || blocks.isError) return <><h1>Analytics</h1><p className="note">The network or its explorer did not answer. Figures return when it does.</p></>;
-  if (!listed || !shown || !blocks.data || !unit) return <><h1>Analytics</h1><p className="note">Loading</p></>;
-
+  if (!pools.data || !events.data || !blocks.data) return <><h1>Analytics</h1><p className="note">Loading</p></>;
+  // The same figures for everyone: tokens imported on this device are left out.
+  const listed = listedPools(pools.data, isCreated) as Pool[];
   const now = Number(blocks.data.timestamp);
-  const t = totals(shown, now, prices, decimalsOf) as { volume: number; volumeDay: number; trades: number; tradesDay: number };
-  const liquidity = listed.reduce((sum, p) => sum + worth(p.reserve0, p.token0, prices) + worth(p.reserve1, p.token1, prices), 0);
-  const days = dailyVolume(shown, now, 14, prices, decimalsOf) as Day[];
-
   return (
     <div className="stack roomy">
       <section>
         <h1>Analytics</h1>
-        <p className="note">Read from the pools on chain and valued in {unit.symbol} at current pool prices. A trade through two pools counts in both.</p>
+        <p className="note">Read from the pools on chain, at current pool prices. A trade through two pools counts in both. New and old pools are counted apart, in different tokens, so their figures cannot be added.</p>
+      </section>
+      <Figures title="New pools" market="new" pools={poolsIn("new", listed)} events={events.data} now={now} />
+      <Figures title="tUSD and old pools" market="old" pools={poolsIn("old", listed)} events={events.data} now={now} />
+      <Treasury pools={listed} />
+    </div>
+  );
+}
+
+function Figures({ title, market, pools, events, now }: { title: string; market: Market; pools: Pool[]; events: PoolEvent[]; now: number }) {
+  const prices = usePrices(market);
+  const unit = unitOf[market];
+  const open = pools.some((p) => p.supply > 0n);
+  if (!unit || !open) return <section><h2 className="part">{title}</h2><p className="note">No pool is open yet, so there are no figures.</p></section>;
+  if (prices[contracts.WQMS.toLowerCase()] === undefined) return <section><h2 className="part">{title}</h2><p className="note">There are no totals, because the {unit.symbol} pool that sets prices is empty or too small.</p></section>;
+  const shown = events.filter((e) => pools.some((p) => p.address === e.pool.address));
+  const t = totals(shown, now, prices, decimalsOf) as { volume: number; volumeDay: number; trades: number; tradesDay: number };
+  const liquidity = pools.reduce((sum, p) => sum + worth(p.reserve0, p.token0, prices) + worth(p.reserve1, p.token1, prices), 0);
+  const days = dailyVolume(shown, now, 14, prices, decimalsOf) as Day[];
+  return (
+    <>
+      <section>
+        <h2 className="part">{title}</h2>
+        <p className="note">In {unit.symbol}.</p>
         <dl className="figures">
           <div><dt>Liquidity</dt><dd>{units(liquidity)}</dd></div>
           <div><dt>Volume, last 24 hours</dt><dd>{units(t.volumeDay)}</dd></div>
@@ -44,27 +60,26 @@ export function Analytics() {
           <div><dt>Earned by the treasury</dt><dd>{units(t.volume * 0.0005)}</dd></div>
         </dl>
       </section>
-      <VolumeChart days={days} />
-      <PoolTable pools={listed} events={shown} prices={prices} now={now} />
-      <Treasury pools={listed} />
-    </div>
+      <VolumeChart days={days} symbol={unit.symbol} />
+      <PoolTable pools={pools} events={shown} prices={prices} now={now} />
+    </>
   );
 }
 
 type Day = { day: number; volume: number; trades: number };
 const date = (seconds: number) => new Date(seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-function VolumeChart({ days }: { days: Day[] }) {
+function VolumeChart({ days, symbol }: { days: Day[]; symbol: string }) {
   const [active, setActive] = useState<number | null>(null);
   const top = Math.max(...days.map((d) => d.volume));
   const shown = active === null ? null : days[active];
   return (
     <section>
-      <h2>Volume per day</h2>
-      <p className="readout" aria-live="polite">{shown ? `${date(shown.day)}: ${units(shown.volume)} ${unit!.symbol} in ${shown.trades} ${shown.trades === 1 ? "trade" : "trades"}` : `Last 14 days in ${unit!.symbol}. Touch a bar for its figure.`}</p>
+      <h3>Volume per day</h3>
+      <p className="readout" aria-live="polite">{shown ? `${date(shown.day)}: ${units(shown.volume)} ${symbol} in ${shown.trades} ${shown.trades === 1 ? "trade" : "trades"}` : `Last 14 days in ${symbol}. Touch a bar for its figure.`}</p>
       <div className="bars" onPointerLeave={() => setActive(null)}>
         {days.map((d, i) => (
-          <button key={d.day} data-active={active === i || undefined} aria-label={`${date(d.day)}, ${units(d.volume)} ${unit!.symbol}`}
+          <button key={d.day} data-active={active === i || undefined} aria-label={`${date(d.day)}, ${units(d.volume)} ${symbol}`}
             onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)} onBlur={() => setActive(null)}>
             {d.volume > 0 && d.volume === top && <span>{units(d.volume)}</span>}
             <i style={{ height: top ? `${Math.max(d.volume ? 2 : 0, (d.volume / top) * 100)}%` : 0 }} />
@@ -84,7 +99,7 @@ function PoolTable({ pools, events, prices, now }: { pools: Pool[]; events: Pool
   }).sort((a, b) => b.volume - a.volume);
   return (
     <section>
-      <h2>By pool</h2>
+      <h3>By pool</h3>
       <div className="scroll">
         <table>
           <thead><tr><th scope="col">Pool</th><th scope="col">Liquidity</th><th scope="col">24 hours</th><th scope="col">All time</th></tr></thead>

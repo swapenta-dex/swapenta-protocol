@@ -7,11 +7,14 @@ import type { PerpsRules } from "./perps/venue";
 
 type Contracts = { SwapentaTokenCreator?: Address; SwapentaFactory: Address; SwapentaRouter: Address; WQMS: Address };
 type Kit = { address: Address; deployer: Address; owner: Address; data: Hex };
-export type Token = { symbol: string; name: string; decimals: number; address: Address; native?: boolean; /** Made by a user with Token Creator, and imported on this device. */ created?: boolean };
+export type Token = { symbol: string; name: string; decimals: number; address: Address; native?: boolean; /** Made by a user with Token Creator, and imported on this device. */ created?: boolean;
+  /** Which of the two separate markets it trades in. See lib/markets.mjs. */ market?: Market; /** An old token: its pools stay, and it gets no new ones. */ retired?: boolean;
+  /** For tokens that Swapenta did not make: the wallet that can mint them without limit. */ issuer?: Address };
+export type Market = "new" | "old";
 
 type Entry = {
   config: { environment: string; faucetUrl: string | null; deployer: string | null; treasury: string | null };
-  tokens: { unit: string | null; kit: Kit | null; tokens: Token[] };
+  tokens: { units: Partial<Record<Market, string>>; kit: Kit | null; tokens: Token[] };
 };
 const entries = registry as unknown as Record<string, Entry>;
 const pick = <K extends string>(part: K) => Object.fromEntries(Object.entries(registry).map(([key, entry]) => [key, (entry as Record<string, unknown>)[part]]));
@@ -40,8 +43,9 @@ const { symbol, decimals } = chain.nativeCurrency;
 export const native: Token = { symbol, name: `${chain.name} coin`, decimals, address: contracts.WQMS, native: true };
 export const tokens: Token[] = [native, ...list.tokens];
 
-/** Totals are shown in this token, using pool prices. */
-export const unit = tokens.find((t) => t.symbol === list.unit);
+/** Each market counts in its own token, from its own pools. The two are never added together. */
+export const unitOf: Record<Market, Token | undefined> = { new: tokens.find((t) => t.symbol === list.units.new), old: tokens.find((t) => t.symbol === list.units.old) };
+export const unit = unitOf.old;
 export const decimalsOf: Record<string, number> = Object.fromEntries(tokens.map((t) => [t.address.toLowerCase(), t.decimals]));
 
 /**
@@ -61,7 +65,7 @@ export function register(token: Token) {
 export const isCreated = (address: string) => imported.has(address.toLowerCase());
 /** What a token is called in balances and links. Created tokens can share a symbol, so they go by address. */
 export const idOf = (token: Token) => (token.created ? token.address.toLowerCase() : token.symbol);
-/** New pools are opened only against these. */
+/** Created tokens pair only with these. */
 export const partners = [unit, native].flatMap((t) => (t ? [t] : []));
 
 export const tokenAt = (address: string) => tokens.find((t) => t.address.toLowerCase() === address.toLowerCase()) ?? imported.get(address.toLowerCase());

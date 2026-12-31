@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { erc20Abi, zeroAddress, type Address } from "viem";
 import { useConnection, usePublicClient } from "wagmi";
+import { fits } from "@repo/lib/markets.mjs";
 import { factoryAbi, kitAbi, pairAbi } from "@/generated/abis";
 import { useImported } from "./created";
 import { chain, contracts, idOf, kit, partners, tokens, type Token } from "./network";
@@ -13,7 +14,7 @@ export type Pool = {
   owed0: bigint; owed1: bigint;
 };
 
-const pairs = tokens.flatMap((a, i) => tokens.slice(i + 1).map((b) => [a, b] as const));
+const pairs = tokens.flatMap((a, i) => tokens.slice(i + 1).filter((b) => fits(a, b)).map((b) => [a, b] as const));
 const known = new Map<string, Address>(); // pair addresses never change once created
 
 /** True when there is nothing to show because nobody answered: after the first failure, or after ten silent seconds. */
@@ -29,8 +30,8 @@ export function useUnreachable({ data, isError, failureCount }: { data: unknown;
 }
 
 /**
- * Pools between listed tokens, and between an imported token and tUSD or QMS. Anyone can create a pool, so others
- * are never shown.
+ * Pools that lib/markets.mjs allows: new tokens with QMS, old ones with tUSD, and imported ones with either. Anyone
+ * can create a pool, so others are never shown.
  */
 export function usePools() {
   const client = usePublicClient();

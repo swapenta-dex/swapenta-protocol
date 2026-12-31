@@ -41,9 +41,14 @@ if (current) {
   const tokens = [["tUSD", "Test USD", 6], ["tUSDC", "Test USDC", 6], ["tBTC", "Test BTC", 8], ["tETH", "Test ETH", 18], ["tUSDT", "Test USDT", 6]]
     .map(([symbol, name, decimals], i) => ({ symbol, name, decimals, address: getContractAddress({ from: address, nonce: BigInt(i + 1) }) }));
   // Addresses come from the creation order above, so only the finished list may be sorted for display.
-  const order = ["tUSDT", "tUSDC", "tETH", "tBTC", "tUSD"];
-  const shown = order.map((symbol) => tokens.find((t) => t.symbol === symbol));
-  await writeJson("config/tokens/testnet.json", { unit: "tUSD", kit: { address, deployer, owner: network.deployer, data: concat([zeroHash, initCode]) }, tokens: shown });
+  const own = (symbol, more) => ({ ...tokens.find((t) => t.symbol === symbol), market: "old", ...more });
+  const { issuer, testnet: outside } = await readJson("config/outside-tokens.json");
+  const shown = [
+    ...outside.map(({ symbol, name, decimals, address }) => ({ symbol, name, decimals, address, market: "new", issuer })),
+    own("tUSD"),
+    ...["tUSDT", "tUSDC", "tETH", "tBTC"].map((symbol) => own(symbol, { retired: true })),
+  ];
+  await writeJson("config/tokens/testnet.json", { units: { new: "USDC", old: "tUSD" }, kit: { address, deployer, owner: network.deployer, data: concat([zeroHash, initCode]) }, tokens: shown });
   console.log(`Kit ${address}`);
 }
 
@@ -52,6 +57,6 @@ const optional = (path, empty) => readJson(path).catch((error) => (error.code ==
 const entries = await Promise.all(Object.keys(registry).map(async (name) => [name, {
   config: await readJson(`config/networks/${name}.json`),
   deployment: { current: (await optional(`deployments/${name}.json`, { current: null })).current },
-  tokens: await optional(`config/tokens/${name}.json`, { unit: null, kit: null, tokens: [] }),
+  tokens: await optional(`config/tokens/${name}.json`, { units: {}, kit: null, tokens: [] }),
 }]));
 await writeFile(new URL("../web/src/generated/networks.json", import.meta.url), JSON.stringify(Object.fromEntries(entries), null, 2) + "\n");

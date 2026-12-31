@@ -1,24 +1,26 @@
 "use client";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { valueOf } from "@repo/lib/activity.mjs";
 import { usePrices } from "@/lib/activity";
 import { amount, parseAmount, plainDigits, units, price, shortAddress } from "@/lib/format";
 import { useTokens } from "@/lib/created";
-import { decimalsOf, idOf, tokenCreator, unit, type Token } from "@/lib/network";
+import { decimalsOf, idOf, tokenCreator, unitOf, type Market as MarketName, type Token } from "@/lib/network";
 import { dollars, realCoins, useMarketPrices } from "@/lib/market";
 import { Modal } from "./Modal";
 
 type Props = {
   label: string; token: Token | undefined; value: string; balance?: bigint; exclude?: Token; onMax?: () => void;
+  /** The market this trade happens in. QMS has a different price in each. */ market?: MarketName;
   /** Which tokens may be chosen here. All of them when left out. */ allow?: (token: Token) => boolean;
   onValue: (text: string) => void; onToken: (token: Token) => void; balances?: Record<string, bigint>;
 };
 
-export function TokenField({ label, token, value, balance, exclude, onMax, onValue, onToken, balances, allow = () => true }: Props) {
+export function TokenField({ label, token, value, balance, exclude, onMax, onValue, onToken, balances, market, allow = () => true }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const prices = usePrices();
+  const own = token?.market ?? market ?? "new";
+  const prices = usePrices(own);
   const choices = useTokens().filter((t) => t.address !== exclude?.address && allow(t));
   const raw = token && parseAmount(value, token.decimals);
   const worth = token && raw && !token.created ? (valueOf(raw, token.address, prices, decimalsOf) as number) : 0;
@@ -39,18 +41,23 @@ export function TokenField({ label, token, value, balance, exclude, onMax, onVal
       </div>
       {token && (
         <p className="field-foot">
-          <span className="worth"><Market token={token} long />{worth > 0 && token !== unit ? <span>Worth {units(worth)} {unit!.symbol} in our pools</span> : <Price token={token} long />}</span>
+          <span className="worth"><Market token={token} long />{worth > 0 && token !== unitOf[own] ? <span>Worth {units(worth)} {unitOf[own]!.symbol} in our pools</span> : <Price token={token} market={market} long />}</span>
           {balance !== undefined && <span>Balance {amount(balance, token.decimals)}</span>}
           {balance !== undefined && onMax && <button className="quiet" onClick={onMax}>Use max</button>}
         </p>
       )}
       {open && (
         <Modal title="Choose a token" onClose={() => setOpen(false)}>
-          {choices.map((t) => (
-            <button key={idOf(t)} className="row-button token-row" onClick={() => (onToken(t), setOpen(false))}>
-              <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}</small>{t.created && <small className="made">Created by a user, {shortAddress(t.address)}</small>}</span>
-              <span className="end num"><Prices token={t} />{balances && <small>You have {amount(balances[idOf(t)] ?? 0n, t.decimals)}</small>}</span>
-            </button>
+          {[choices.filter((t) => !t.retired), choices.filter((t) => t.retired)].map((group, i) => group.length > 0 && (
+            <Fragment key={i}>
+              {i === 1 && <h3 className="group">Old tokens</h3>}
+              {group.map((t) => (
+                <button key={idOf(t)} className="row-button token-row" data-old={t.retired} onClick={() => (onToken(t), setOpen(false))}>
+                  <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}{t.retired && ", old"}</small>{t.created && <small className="made">Created by a user, {shortAddress(t.address)}</small>}</span>
+                  <span className="end num"><Prices token={t} />{balances && <small>You have {amount(balances[idOf(t)] ?? 0n, t.decimals)}</small>}</span>
+                </button>
+              ))}
+            </Fragment>
           ))}
           {tokenCreator && <Link className="row-button" href="/import">Import a created token</Link>}
           <PriceNote />
@@ -60,7 +67,7 @@ export function TokenField({ label, token, value, balance, exclude, onMax, onVal
   );
 }
 
-const pictures: Record<string, string> = { tUSDT: "/tokens/usdt.webp", tUSDC: "/tokens/usdc.webp", tETH: "/tokens/eth.webp", tBTC: "/tokens/btc.webp" };
+const pictures: Record<string, string> = { USDT: "/tokens/usdt.webp", USDC: "/tokens/usdc.webp", WETH: "/tokens/eth.webp", WBTC: "/tokens/btc.webp", tUSDT: "/tokens/usdt.webp", tUSDC: "/tokens/usdc.webp", tETH: "/tokens/eth.webp", tBTC: "/tokens/btc.webp" };
 /** Our own drawings, for tokens without a picture. QMS asks for consent before its logo is used. */
 const faces: Record<string, [color: string, drawing: string]> = {
   QMS: ["#5b6cff", "M16 9.5a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6M18.4 18.2l4.6 4.8"],
@@ -77,9 +84,11 @@ export function Coin({ token }: { token: Token }) {
   );
 }
 
-/** What one token costs in our own pools. Test pools do not follow the market, so this is never shown in dollars. */
-export function Price({ token, long }: { token: Token; long?: boolean }) {
-  const value = usePrices()[token.address.toLowerCase()];
+/** What one token costs in our own pools of one market. Trades here set it, so it is never shown in dollars. */
+export function Price({ token, long, market }: { token: Token; long?: boolean; market?: MarketName }) {
+  const own = token.market ?? market ?? "new";
+  const unit = unitOf[own];
+  const value = usePrices(own)[token.address.toLowerCase()];
   if (!unit || value === undefined) return null;
   if (token.address === unit.address) return long ? <span>Pools count prices in {unit.symbol}</span> : null;
   return long ? <span>Our pools: 1 {token.symbol} = {price(value)} {unit.symbol}</span> : <small>Pool {price(value)} {unit.symbol}</small>;
@@ -90,7 +99,7 @@ export function Market({ token, long }: { token: Token; long?: boolean }) {
   const { data, isPending } = useMarketPrices();
   const real = token.created ? undefined : realCoins[token.symbol];
   if (!real) return long ? null : <span className="muted">No market price</span>;
-  const price = data?.prices[token.symbol];
+  const price = data?.prices[real.id];
   if (!price) return long ? null : <span className="muted">{isPending ? "Loading" : "Unavailable"}</span>;
   return <span>{long && `Real ${real.symbol} price `}{dollars(price)}</span>;
 }
@@ -102,7 +111,7 @@ export function PriceNote() {
   return (
     <p className="note">
       {data ? <>Dollar prices are for the real coins, from <a href={data.link} target="_blank" rel="noreferrer">{data.source}</a>.</> : "Real prices are not loading right now."}{" "}
-      Swaps here use our pool prices, and test tokens have no value.
+      Pool prices come only from trades on Swapenta. They are not market prices, and test tokens have no value.
     </p>
   );
 }

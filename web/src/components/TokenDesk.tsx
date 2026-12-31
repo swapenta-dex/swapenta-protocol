@@ -5,9 +5,10 @@ import { parseEther } from "viem";
 import { kitAbi } from "@/generated/abis";
 import { useBalances, useBlocks, useKit } from "@/lib/data";
 import { amount, plainDigits } from "@/lib/format";
-import { chain, explorer, faucetUrl, isTestnet, kit, native, tokenCreator, tokens } from "@/lib/network";
+import { chain, explorer, faucetUrl, isTestnet, kit, idOf, native, tokenCreator, tokens, type Token } from "@/lib/network";
 import { useTx } from "@/lib/tx";
 import { Coin, PriceNote, Prices } from "./TokenField";
+import { OutsideNotice } from "./OutsideNotice";
 import { TxPanel } from "./TxPanel";
 import { useConnected, WalletButton } from "./Wallet";
 
@@ -21,20 +22,26 @@ export function TokenDesk() {
   const wait = blocks.data && status.data ? Number(status.data.nextClaimAt - blocks.data.timestamp) : 0;
   const isOwner = kit && address?.toLowerCase() === kit.owner.toLowerCase();
 
+  const row = (t: Token) => (
+    <li key={t.address} data-old={t.retired}>
+      <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}{t.retired && ", old"}</small></span>
+      <span className="end num"><Prices token={t} />{connected && balances.data && <small>You have {amount(balances.data[idOf(t)] ?? 0n, t.decimals)}</small>}</span>
+      {t.native ? <span /> : <a href={explorer("address", t.address)} target="_blank" rel="noreferrer">Contract</a>}
+    </li>
+  );
+
   return (
     <div className="stack">
       <section>
         <h1>Tokens</h1>
-        <ul className="token-list">
-          {tokens.map((t) => (
-            <li key={t.symbol}>
-              <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}</small></span>
-              <span className="end num"><Prices token={t} />{connected && balances.data && <small>You have {amount(balances.data[t.symbol], t.decimals)}</small>}</span>
-              {t.native || !ready ? <span /> : <a href={explorer("address", t.address)} target="_blank" rel="noreferrer">Contract</a>}
-            </li>
-          ))}
-        </ul>
+        <ul className="token-list">{tokens.filter((t) => !t.retired).map(row)}</ul>
         <PriceNote />
+      </section>
+      <OutsideNotice tokens={tokens} />
+      <section>
+        <h2 className="part">Old tokens</h2>
+        <p className="note">The first Swapenta test tokens. Their addresses and pools have not changed, and they trade only with tUSD. <Link href="/pools">See the old pools</Link></p>
+        <ul className="token-list">{tokens.filter((t) => t.retired).map(row)}</ul>
       </section>
       {tokenCreator && (
         <section className="card">
@@ -45,8 +52,9 @@ export function TokenDesk() {
       )}
       {isTestnet && kit && (
         <section className="card">
-          <h2>Get test tokens</h2>
+          <h2>Get tUSD and old tokens</h2>
           <p>Once a day you can take 1,000 each of tUSD, tUSDC and tUSDT, plus 0.01 tBTC and 0.5 tETH. They exist only for testing, have no value, and are not connected to the real coins.</p>
+          <p>This does not give USDT, USDC, WETH or WBTC. You can swap {native.symbol} for those once their pools are open.</p>
           <p>You also need {native.symbol} for network fees. {faucetUrl && <a href={faucetUrl} target="_blank" rel="noreferrer">Open the {native.symbol} faucet</a>}</p>
           {!connected ? <WalletButton wide /> : (
             <button className="primary" disabled={!ready || wait > 0 || tx.state?.busy}

@@ -56,7 +56,6 @@ Tested on 31 December 2026 against the contract on a local copy of QMS Testnet. 
 | Addresses to refuse on import | 9 kinds, including a fake USDT and a pool | 9 refused | PASS |
 | Import while everything is down | Says that it could not check | As expected | PASS |
 | Partners of a created token | tUSD and QMS only, also through a link | As expected | PASS |
-| New pools between listed tokens | 6 of 15 pairs refused, 9 allowed | As expected | PASS |
 | A pair whose empty pool was opened outside the app | Refused | Refused | PASS |
 | Cost of creating a token | Network fee only | Network fee only. Treasury and contract received nothing | PASS |
 | Address on the page, in the link and on the clipboard | The same as on chain | The same | PASS |

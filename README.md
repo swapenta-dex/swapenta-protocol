@@ -84,8 +84,19 @@ There is no Swapenta server. The site is a set of static files, and the wallet a
 | WQMS | [`0x9450eDe6d8b44133db530873928168421996fBCF`](https://testnet.qmsscan.io/address/0x9450eDe6d8b44133db530873928168421996fBCF) | Verified |
 | TestTokenKit | [`0xD79d548465882CB323d8916A9366aD5880968D72`](https://testnet.qmsscan.io/address/0xD79d548465882CB323d8916A9366aD5880968D72) | Verified |
 
+### Outside test tokens
+
+Swapenta did not make these. They have no value, are not the real coins, and one wallet can mint any amount of them. Their pools are against QMS only. See [docs/new-tokens.md](docs/new-tokens.md).
+
+| Token | Address |
+|---|---|
+| USDT | [`0x5D1386fC130143F92511bC2D18124D3E414ed429`](https://testnet.qmsscan.io/address/0x5D1386fC130143F92511bC2D18124D3E414ed429) |
+| USDC | [`0xDd4D61DF875cc613E1372c78827a5F4C2741bf11`](https://testnet.qmsscan.io/address/0xDd4D61DF875cc613E1372c78827a5F4C2741bf11) |
+| WETH | [`0x43D7c8434A5290a32C8725224870ad6f85132a31`](https://testnet.qmsscan.io/address/0x43D7c8434A5290a32C8725224870ad6f85132a31) |
+| WBTC | [`0x5eBfE302200a5b22E182a5C0D10444Fe44b2A678`](https://testnet.qmsscan.io/address/0x5eBfE302200a5b22E182a5C0D10444Fe44b2A678) |
+
 <details>
-<summary>Pools and test tokens</summary>
+<summary>First Swapenta pools and test tokens</summary>
 
 | Pool | Address | Source on QMSScan |
 |---|---|---|
@@ -112,7 +123,7 @@ The test tokens are worthless and unrelated to the real coins.
 1. Get free test QMS from the [faucet](https://faucet.testnet.qms.finance).
 2. Open https://swapenta.com. On a phone, open it inside the MetaMask app's browser.
 3. Connect, and approve adding QMS Testnet if the wallet asks.
-4. Take test tokens on the Tokens page, then swap or add liquidity.
+4. Swap QMS for a test token, or take tUSD and old test tokens on the Tokens page.
 
 Use a new wallet that holds nothing of value. Swapenta never asks for a recovery phrase or a private key.
 

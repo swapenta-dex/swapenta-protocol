@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { listedPools, mayOpenPool, misleading, nameProblem, poolsFor, readSaved, supplyProblem, symbolProblem, withCreatedPrices } from "../lib/created-tokens.mjs";
+import { listedPools, misleading, nameProblem, poolsFor, readSaved, supplyProblem, symbolProblem, withCreatedPrices } from "../lib/created-tokens.mjs";
 import { pricesIn } from "../lib/activity.mjs";
 import { quoteExactIn } from "../lib/amm.mjs";
 
@@ -47,12 +47,6 @@ test("a created token cannot move the price of a listed one", () => {
   assert.equal(prices[QMS], 100);
   assert.equal(prices[MOON], 1_000_000);
   assert.equal(prices[SUN], undefined);
-});
-
-test("new pools need tUSD or QMS on one side", () => {
-  assert.equal(mayOpenPool(MOON, USD, [USD, QMS]), true);
-  assert.equal(mayOpenPool(QMS, MOON, [USD, QMS]), true);
-  for (const [a, b] of [[MOON, SUN], [MOON, at(9)], [USD, USD]]) assert.equal(mayOpenPool(a, b, [USD, QMS]), false);
 });
 
 test("tokens saved on the device are checked again when read", () => {

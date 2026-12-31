@@ -16,7 +16,7 @@ The web app received a limited check: slippage limits, token approvals, security
 | Check | Expected | Actual | Result | Date |
 |---|---|---|---|---|
 | Contract tests, with security and fuzz tests | 66 pass | 66 pass | PASS | 31 December 2026 |
-| Tests for the shared code and security scripts | 72 pass | 72 pass | PASS | 31 December 2026 |
+| Tests for the shared code and security scripts | 80 pass | 80 pass | PASS | 31 December 2026 |
 | Deeper fuzz run, 20,000 inputs per fuzz test | No failure | No failure | PASS | 29 December 2026 |
 | Invariants, 200,000 random actions for each of 5 rules | No failure | No failure | PASS | 29 December 2026 |
 | Slither | No unreviewed high or medium result | None. 22 results, with all 7 high and medium ones reviewed | PASS | 31 December 2026 |
@@ -24,7 +24,7 @@ The web app received a limited check: slippage limits, token approvals, security
 | Secrets in the files and the history | None | None | PASS | 31 December 2026 |
 | Known vulnerable packages | None | None, after one package was updated | PASS | 31 December 2026 |
 
-Those 66 tests cover the live contracts. The repository also holds 32 tests for Token Creator, which is not deployed and has [its own page](docs/token-creator-security.md).
+Those 66 tests cover the live contracts. The repository also holds two tests for the outside test tokens, and 32 tests for Token Creator, which is not deployed and has [its own page](docs/token-creator-security.md).
 
 62 of the 66 tests are in this repository. The other four were written for this review and are being kept private for now. Slither's one high result is a pattern used on purpose; the reasons are in [phase-2.md](docs/phase-2.md).
 
@@ -72,6 +72,7 @@ Test tokens have no value, so no real funds are at risk on the current deploymen
 - The app depends on one public RPC. The explorer is its only backup, for reading, and could be wrong or late.
 - The site's content security policy still allows inline scripts, which the framework uses.
 - Only the MetaMask app on iPhone has been used on the live network. Other wallets are untested.
+- USDT, USDC, WETH and WBTC in the app are outside test tokens. One wallet can mint any amount of them, which can empty their pools. See [docs/new-tokens.md](docs/new-tokens.md).
 - Not tested: many users at once, real or long network outages, and a wide range of real phones.
 - The source of the five pool contracts is not verified on QMSScan yet. Their code was compared with this repository and matches.
 

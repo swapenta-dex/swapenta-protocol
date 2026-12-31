@@ -132,3 +132,8 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; heigh
 .warnings { display: grid; gap: 14px; padding: 16px 18px; border: 1px solid #a8762a; border-radius: 14px; background: #241a08; } .warnings b { display: block; color: #ffd591; }
 .card .error { color: var(--bad); } .card .warning { color: var(--warn); } .pair { display: flex; flex-wrap: wrap; gap: 12px; } .pair > * { flex: 1 1 150px; } .button:disabled { color: var(--muted); border-color: var(--raised); }
 .with-coin { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; } h2.gap { margin-top: 28px; }
+
+.outside { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid #a8762a; border-radius: 16px; background: #241a08; } .outside > * { min-width: 0; } .outside p { color: var(--text); } .outside p b { color: #ffd591; } .outside summary { cursor: pointer; color: var(--ice); min-height: 32px; } .outside details > div { padding: 8px 0; }
+h2.part { font-size: 1.5rem; margin-bottom: 8px; } h3 { margin: 0; font-size: 1.0625rem; font-weight: 650; } h3.group { margin: 12px 0 4px; color: var(--muted); }
+[data-old] .coin { opacity: 0.6; } .headline.small b { font-size: 1.5rem; }
+.part + .note { margin-bottom: 12px; }
