@@ -17,7 +17,7 @@ section { background:var(--panel); border:1px solid var(--line); border-radius:1
 dl { margin:0; display:grid; gap:12px; } dt { color:var(--dim); font-size:14px; } dd { margin:0; overflow-wrap:anywhere; }
 code, .mono { font-family:ui-monospace, Menlo, monospace; font-size:14px; }
 ol { list-style:none; margin:0; padding:0; } li { padding:12px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; } li:first-child { border-top:0; padding-top:0; } li:last-child { padding-bottom:0; }
-li b { font-weight:600; } li span { float:right; color:var(--dim); } li[data-state=done] span { color:var(--ok); } li[data-state=signing] span, li[data-state=waiting] span { color:var(--blue); }
+li b { font-weight:600; } li div { white-space:pre-line; } li span { float:right; color:var(--dim); } li[data-state=done] span { color:var(--ok); } li[data-state=signing] span, li[data-state=waiting] span { color:var(--blue); }
 button { width:100%; min-height:52px; margin-top:16px; border:0; border-radius:12px; background:var(--blue); color:#04102b; font:600 17px system-ui, sans-serif; }
 button:disabled { background:#24304c; color:var(--dim); } button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
 #message { margin-top:16px; overflow-wrap:anywhere; } #message[data-kind=error] { color:var(--bad); } #message[data-kind=ok] { color:var(--ok); }
@@ -35,11 +35,17 @@ textarea { width:100%; height:180px; margin-top:12px; background:var(--bg); colo
     <div><dt>Treasury, receives 0.05% of each swap</dt><dd id="treasury" class="mono"></dd></div>
     <div><dt>Balance</dt><dd id="balance">Connect to see it</dd></div>
   </dl></section>
+  <section id="settings" hidden><dl>
+    <div><dt>Test price</dt><dd id="price"></dd></div>
+    <div><dt>Goal for each token</dt><dd id="goal"></dd></div>
+    <div><dt>Works with</dt><dd id="uses" class="mono" style="white-space:pre-line"></dd></div>
+  </dl></section>
   <section><ol id="steps"></ol></section>
+  <section id="next" hidden><dl id="details"></dl></section>
   <button id="action">Connect wallet</button>
   <p id="message" role="status" aria-live="polite"></p>
   <section id="result" hidden>
-    <p>Copy this and send it back to finish the setup. It holds only public addresses.</p>
+    <p>Copy this and send it back. It holds only public addresses.</p>
     <textarea id="output" readonly aria-label="Deployment result"></textarea>
     <button id="copy">Copy result</button>
   </section>

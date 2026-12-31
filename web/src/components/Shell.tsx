@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { chain, faucetUrl, isTestnet, native, perpsRules } from "@/lib/network";
+import { chain, curve, faucetUrl, isTestnet, native, perpsRules } from "@/lib/network";
 import { NetworkNotice } from "./LiveChain";
 import { WalletButton, WalletNetwork } from "./Wallet";
 
-const links = [["/swap", "Swap"], ...(perpsRules ? [["/perps", "Perps"]] : []), ["/liquidity", "Liquidity"], ["/pools", "Pools"], ["/portfolio", "Portfolio"], ["/analytics", "Analytics"], ["/tokens", "Tokens"]];
+const links = [["/swap", "Swap"], ...(perpsRules ? [["/perps", "Perps"]] : []), ["/liquidity", "Liquidity"], ["/pools", "Pools"], ...(curve ? [["/curve", "Curve"]] : []), ["/portfolio", "Portfolio"], ["/analytics", "Analytics"], ["/tokens", "Tokens"]];
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname().replace(/\/$/, "");

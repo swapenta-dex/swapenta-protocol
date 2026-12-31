@@ -56,3 +56,7 @@ QMS has one official RPC. The QMSScan explorer also answers RPC calls, and its r
 ## 31 December 2026: outside test tokens, and two markets
 
 The owner chose to list the test tokens used elsewhere on QMS Testnet, and to keep our first ones as old tokens. The new ones pair with QMS only: against tUSD, which is free, one daily claim took 91 of 100 USDC from a pool in a test. Prices and totals are kept apart because 1 QMS is worth about 353 tUSD in the old pools, a figure that means nothing for the new tokens.
+
+## 31 December 2026: a bonding curve instead of a second Token Creator
+
+The owner asked for tokens where the creator receives none and the price starts low. A first design put the whole supply in a locked pool. The curve replaced it because it needs no opening money from the creator. The goal is $10,000, set by the owner, and the $500 price for 1 QMS is made up, so that 20 test QMS are enough to test the move. Reasons and risks are in [bonding-curve.md](bonding-curve.md).

@@ -24,7 +24,7 @@ The web app received a limited check: slippage limits, token approvals, security
 | Secrets in the files and the history | None | None | PASS | 31 December 2026 |
 | Known vulnerable packages | None | None, after one package was updated | PASS | 31 December 2026 |
 
-Those 66 tests cover the live contracts. The repository also holds two tests for the outside test tokens, and 32 tests for Token Creator, which is not deployed and has [its own page](docs/token-creator-security.md).
+Those 66 tests cover the live contracts. The repository also holds two tests for the outside test tokens, 32 tests for the first Token Creator, which has [its own page](docs/token-creator-security.md), and the tests for the bonding curve described below.
 
 62 of the 66 tests are in this repository. The other four were written for this review and are being kept private for now. Slither's one high result is a pattern used on purpose; the reasons are in [phase-2.md](docs/phase-2.md).
 
@@ -50,7 +50,20 @@ The five rules are: a pool can always cover what it owes, the value of a pool sh
 
 The outages were simulated in the browser. They did not happen on the live network.
 
+### Bonding curve and pictures, 31 December 2026
+
+The three contracts added that day had a review of their own before they were deployed. It read the code line by line and did not rely on passing tests.
+
+- It found one critical flaw in a rule that keeps a token's pool closed before the goal. Every test had passed until then. **It was fixed before anything was deployed**, a second and independent check was added, and so was a test that makes random hostile calls.
+- After the fix, 201 of 201 contract tests pass, and so do 300,000 random hostile calls for each rule. 31 mistakes were put into the contracts on purpose, and the tests notice each one.
+- The live contracts match this repository byte for byte, apart from constructor values.
+- A token then went from its creation to a locked pool [on the live network](docs/testnet-tests-2026-12-31.md#bonding-curve).
+
+The limits are in [bonding-curve.md](docs/bonding-curve.md#risks-that-remain). The most important ones: late buyers can lose most of what they pay, the price of QMS is made up, and a mistake in the contract could not be repaired.
+
 ## Observations
+
+These come from the review of the exchange contracts.
 
 The review found no critical or high severity issue. That does not prove that none exists. It recorded five observations:
 
@@ -66,7 +79,7 @@ Test tokens have no value, so no real funds are at risk on the current deploymen
 
 ## Remaining limitations
 
-- No independent person has reviewed the contracts.
+- No independent person has reviewed the contracts, the bonding curve included.
 - The treasury is a single wallet, not a multi-signature wallet. It can receive fees and name its successor. It cannot touch the pools.
 - The contracts cannot be changed. Fixes need a new version at new addresses.
 - The app depends on one public RPC. The explorer is its only backup, for reading, and could be wrong or late.
@@ -74,7 +87,7 @@ Test tokens have no value, so no real funds are at risk on the current deploymen
 - Only the MetaMask app on iPhone has been used on the live network. Other wallets are untested.
 - USDT, USDC, WETH and WBTC in the app are outside test tokens. One wallet can mint any amount of them, which can empty their pools. See [docs/new-tokens.md](docs/new-tokens.md).
 - Not tested: many users at once, real or long network outages, and a wide range of real phones.
-- The source of the five pool contracts is not verified on QMSScan yet. Their code was compared with this repository and matches.
+- The source of the pool, Token Creator, curve, price and picture contracts is not verified on QMSScan yet. Their code was compared with this repository and matches.
 
 ## Before any mainnet launch
 

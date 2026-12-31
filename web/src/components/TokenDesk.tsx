@@ -5,7 +5,7 @@ import { parseEther } from "viem";
 import { kitAbi } from "@/generated/abis";
 import { useBalances, useBlocks, useKit } from "@/lib/data";
 import { amount, plainDigits } from "@/lib/format";
-import { chain, explorer, faucetUrl, isTestnet, kit, idOf, native, tokenCreator, tokens, type Token } from "@/lib/network";
+import { chain, explorer, faucetUrl, isTestnet, kit, idOf, native, tokenCreators, tokens, type Token } from "@/lib/network";
 import { useTx } from "@/lib/tx";
 import { Coin, PriceNote, Prices } from "./TokenField";
 import { OutsideNotice } from "./OutsideNotice";
@@ -43,7 +43,7 @@ export function TokenDesk() {
         <p className="note">The first Swapenta test tokens. Their addresses and pools have not changed, and they trade only with tUSD. <Link href="/pools">See the old pools</Link></p>
         <ul className="token-list">{tokens.filter((t) => t.retired).map(row)}</ul>
       </section>
-      {tokenCreator && (
+      {tokenCreators.length > 0 && (
         <section className="card">
           <h2>Tokens created by users</h2>
           <p>Make your own test token, or use one that someone else made with Swapenta.</p>

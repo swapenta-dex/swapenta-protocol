@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
-import {SwapentaTokenCreator} from "./SwapentaTokenCreator.sol";
+/// @dev The one question asked of both versions of Token Creator.
+interface ITokenCreator {
+    function creatorOf(address token) external view returns (address);
+}
 
 /// @title Pictures for tokens made with Swapenta Token Creator
 /// @notice The wallet that created a token can give it one small JPEG, replace it or remove it. Nobody else can.
@@ -11,8 +14,9 @@ contract SwapentaTokenPictures {
     /// @notice The largest picture, in bytes. It is an icon, not a photo.
     uint256 public constant MAX_BYTES = 4096;
 
-    /// @notice The contract that knows who created each token.
-    SwapentaTokenCreator public immutable creator;
+    /// @notice The two contracts that know who created each token.
+    ITokenCreator public immutable creatorV1;
+    ITokenCreator public immutable creatorV2;
     mapping(address token => bytes jpeg) private _pictures;
 
     event PictureSet(address indexed token, address indexed creator, bytes32 hash);
@@ -23,8 +27,8 @@ contract SwapentaTokenPictures {
     error TooLarge();
     error NoPicture();
 
-    constructor(SwapentaTokenCreator creator_) {
-        creator = creator_;
+    constructor(ITokenCreator v1, ITokenCreator v2) {
+        (creatorV1, creatorV2) = (v1, v2);
     }
 
     /// @notice Sets or replaces the picture of a token that the caller created.
@@ -52,6 +56,9 @@ contract SwapentaTokenPictures {
     }
 
     function _onlyCreator(address token) private view {
-        if (creator.creatorOf(token) != msg.sender) revert NotCreator();
+        address owner = creatorV1.creatorOf(token);
+        if (owner == address(0)) owner = creatorV2.creatorOf(token);
+        // An unknown token has the zero address as its creator, which must never count as a match.
+        if (owner == address(0) || owner != msg.sender) revert NotCreator();
     }
 }

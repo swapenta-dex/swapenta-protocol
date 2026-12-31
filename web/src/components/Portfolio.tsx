@@ -4,7 +4,7 @@ import { parseAbi } from "viem";
 import { valueOf } from "@repo/lib/activity.mjs";
 import { useBalances, usePools, type Pool } from "@/lib/data";
 import { poolsIn, useHistory, usePrices } from "@/lib/activity";
-import { amount, percent, shortAddress, units } from "@/lib/format";
+import { amount, percent, shortToken, units } from "@/lib/format";
 import { contracts, decimalsOf, explorer, idOf, isCreated, native, tokenAt, tokens, unitOf, type Market, type Token } from "@/lib/network";
 import { useImported } from "@/lib/created";
 import { useTx } from "@/lib/tx";
@@ -64,7 +64,7 @@ function Holdings() {
             <h2 className="gap">Tokens created by users</h2>
             <ul className="token-list">
               {imported.map((t) => (
-                <li key={t.address}><Coin token={t} /><span><b>{t.symbol}</b> {t.name}<small>{shortAddress(t.address)}</small></span>{count(t)}<Link href={`/import?token=${t.address}`}>Details</Link></li>
+                <li key={t.address}><Coin token={t} /><span><b>{t.symbol}</b> {t.name}<small>{shortToken(t.address)}</small></span>{count(t)}<Link href={`/import?token=${t.address}`}>Details</Link></li>
               ))}
             </ul>
           </>

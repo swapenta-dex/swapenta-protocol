@@ -6,8 +6,8 @@ import { getAddress, isAddress, isAddressEqual, type Address as Hex20 } from "vi
 import { misleading } from "@repo/lib/created-tokens.mjs";
 import { forgetToken, importToken, listedSymbols, useCreatedInfo, useImported, useMyTokens } from "@/lib/created";
 import { useBlocks } from "@/lib/data";
-import { shortAddress } from "@/lib/format";
-import { chain, tokenAt, tokenCreator, tokens } from "@/lib/network";
+import { shortToken } from "@/lib/format";
+import { chain, tokenAt, tokenCreators, tokens } from "@/lib/network";
 import { CreatedFacts } from "./CreatedToken";
 import { NotOpen } from "./CreateToken";
 import { Coin } from "./TokenField";
@@ -33,7 +33,7 @@ export function ImportToken() {
   const network = useBlocks();
   const imported = useImported();
   const { address: user } = useConnected();
-  if (!tokenCreator) return <NotOpen title="Import a token" />;
+  if (!tokenCreators.length) return <NotOpen title="Import a token" />;
 
   const found = info.data?.found === "created" ? info.data : null;
   const refused = found && (found.token.decimals !== 18 ? "This token does not follow our rules." : misleading(found.token.name, found.token.symbol, listedSymbols));
@@ -43,7 +43,7 @@ export function ImportToken() {
     <div className="stack">
       <section className="card">
         <h1>Import a token</h1>
-        <p>Only tokens made with Swapenta Token Creator can be imported. Their supply is fixed, and no one can freeze or tax them.</p>
+        <p>Only tokens made with Swapenta can be imported, on the bonding curve or with the first Token Creator. Their supply is fixed, and no one can freeze or tax them.</p>
         <div className="form-field">
           <label htmlFor={id}>Token address</label>
           <input id={id} className="text" value={text} placeholder="0x…" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={Boolean(problem)} aria-describedby={`${id}-help`} onChange={(e) => { setText(e.target.value); setBlocked(false); }} />
@@ -54,18 +54,18 @@ export function ImportToken() {
           {address && !listed && info.isPending && <p>{info.failureCount ? "The network is not answering. Trying again" : "Checking"}</p>}
           {info.isError && !info.data && <p className="error">This address could not be checked, because the network did not answer. <button className="quiet" onClick={() => info.refetch()}>Try again</button></p>}
           {info.data?.found === "nothing" && <p className="error">There is no contract at this address on {chain.name}.</p>}
-          {info.data?.found === "outside" && <p className="error">This was not made with Swapenta Token Creator, so it cannot be used here.</p>}
+          {info.data?.found === "outside" && <p className="error">This was not made with Swapenta, so it cannot be used here.</p>}
         </div>
         {found && (
           <>
             <h2 className="with-coin"><Coin token={found.token} /> {found.token.symbol}, {found.token.name}</h2>
             <CreatedFacts info={found} />
             {refused ? <p className="error" role="alert">This token cannot be imported. {refused.replace(/ Choose another.*$/, "")}</p> : here ? (
-              <><p>This token is on this device.</p><p className="pair"><Link className="button" href={`/liquidity?a=${found.token.address}&b=tUSD`}>Add liquidity</Link><button className="button" onClick={() => forgetToken(found.token.address)}>Remove from this device</button></p></>
+              <><p>This token is on this device.</p><p className="pair"><Link className="button" href={!found.curve ? `/liquidity?a=${found.token.address}&b=tUSD` : found.curve.moved ? `/swap?from=QMS&to=${found.token.address}` : `/curve?token=${found.token.address}`}>{found.curve ? "Buy or sell" : "Add liquidity"}</Link><button className="button" onClick={() => forgetToken(found.token.address)}>Remove from this device</button></p></>
             ) : (
               <>
-                {twin && <p className="warning">You already have another {twin.symbol}, at {shortAddress(twin.address)}. They are different tokens.</p>}
-                <p className="warning">Anyone can create a token with any free name. The creator may sell everything or withdraw the liquidity, and its pool value can fall to nothing.</p>
+                {twin && <p className="warning">You already have another {twin.symbol}, at {shortToken(twin.address)}. They are different tokens.</p>}
+                <p className="warning">Anyone can create a token with any free name. {found.curve ? "Large holders can sell at any time, and the price can fall by nearly all it gained." : "The creator may sell everything or withdraw the liquidity, and its pool value can fall to nothing."}</p>
                 <label className="consent"><input type="checkbox" checked={accepted === address} onChange={(e) => setAccepted(e.target.checked ? address! : "")} /><span>I got this address from someone I trust, and I checked it.</span></label>
                 <button className="primary" disabled={accepted !== address || network.isError} onClick={() => setBlocked(!importToken(found.token))}>{network.isError ? "Waiting for the network" : `Import ${found.token.symbol}`}</button>
                 {blocked && <p className="error" role="alert">Your browser blocks storage, so the token cannot be kept. Leave private browsing and try again.</p>}
@@ -89,7 +89,7 @@ export function ImportToken() {
 function List({ tokens, action, onPick }: { tokens: { address: Hex20; symbol: string; name: string; decimals: number }[]; action: string; onPick: (address: Hex20) => void }) {
   return (
     <ul className="token-list">
-      {tokens.map((t) => <li key={t.address}><Coin token={{ ...t, created: true }} /><span><b>{t.symbol}</b><small>{t.name}</small><small>{shortAddress(t.address)}</small></span><span /><button className="quiet" onClick={() => onPick(t.address)}>{action}</button></li>)}
+      {tokens.map((t) => <li key={t.address}><Coin token={{ ...t, created: true }} /><span><b>{t.symbol}</b><small>{t.name}</small><small>{shortToken(t.address)}</small></span><span /><button className="quiet" onClick={() => onPick(t.address)}>{action}</button></li>)}
     </ul>
   );
 }

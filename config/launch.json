@@ -1,0 +1,21 @@
+{
+  "about": "Bonding curve settings for QMS Testnet. The QMS price is made up for testing. It is not a market price, not an oracle, and not valid for mainnet. The goal in dollars is only a calculation with that price: 20 test QMS, with no real value.",
+  "testnet": {
+    "testUsdPerQms": "500",
+    "goalUsd": "10000",
+    "expected": {
+      "TestReferencePrice": {
+        "address": "0xd8Bd4b82415ecd13798e6463D67c62A4d3FBA64E",
+        "gas": "116830"
+      },
+      "SwapentaCurve": {
+        "address": "0xD6BA2348eE24fd0611085e2451d2D5B370a6FdBC",
+        "gas": "2682888"
+      },
+      "SwapentaTokenPictures": {
+        "address": "0xa7413277b4B43cedDE2612AC39D9bD96f2C3A72A",
+        "gas": "541463"
+      }
+    }
+  }
+}

@@ -10,6 +10,11 @@ The diagram is in the [README](../README.md#architecture). This page explains th
 | `SwapentaPair` | Holds a pool's two tokens. It is also that pool's LP token. Treasury fees are kept apart from the reserves |
 | `SwapentaRouter` | What the app calls. It moves tokens, follows a route, wraps and unwraps QMS, and enforces the user's limits and deadline. It keeps no funds |
 | `WQMS` | Wrapped QMS, redeemable one for one |
+| `SwapentaCurve` | Creates tokens and sells them on a [bonding curve](bonding-curve.md). At the goal it moves a token to its pool and locks the liquidity. It has no owner |
+| `LaunchToken` | A token made by the curve. Fixed supply, and no function to mint, freeze or take |
+| `TestReferencePrice` | The made-up dollar price of QMS that sets the goal. It works on QMS Testnet only |
+| `SwapentaTokenPictures` | One small [picture](token-pictures.md) for each created token, set by its creator |
+| `SwapentaTokenCreator` | The first [Token Creator](token-creator.md). Its tokens still work |
 | `TestTokenKit` | Creates the five test tokens and gives out small daily amounts. Test networks only |
 
 Pools price by the constant product formula. None of these contracts can be upgraded.

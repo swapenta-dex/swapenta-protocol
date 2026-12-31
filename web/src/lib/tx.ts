@@ -23,7 +23,7 @@ export type TxState = {
   busy: boolean;
 };
 type Approval = { token: Address; symbol: string; spender: Address; amount: bigint };
-type Call = { to: Address; abi: Abi | readonly unknown[]; functionName: string; args: readonly unknown[]; value?: bigint };
+type Call = { to: Address; abi: Abi | readonly unknown[]; functionName: string; args: readonly unknown[]; value?: bigint; /** For calls that can cost more by the time they run. */ leastGas?: bigint };
 type Request = { title: string; /** Runs once the transaction has succeeded, before it is final. */ onExecuted?: (receipt: TransactionReceipt) => void; approvals?: Approval[]; call: Call | ((deadline: bigint) => Call) | { to: Address; data: Hex } };
 
 async function deadline(): Promise<bigint> {
@@ -31,12 +31,12 @@ async function deadline(): Promise<bigint> {
   return block.timestamp + BigInt(settings.deadline() * 60);
 }
 
-async function send(tx: { to: Address; data: Hex; value?: bigint }): Promise<Hex> {
+async function send({ leastGas = 0n, ...tx }: { to: Address; data: Hex; value?: bigint; leastGas?: bigint }): Promise<Hex> {
   const reader = getPublicClient(config)!;
   const wallet = await getConnectorClient(config, { chainId: chain.id });
   const from = wallet.account.address;
   const estimate = await reader.estimateGas({ account: from, ...tx });
-  const params = [{ from, to: tx.to, data: tx.data, value: numberToHex(tx.value ?? 0n), gas: numberToHex((estimate * 120n) / 100n) }];
+  const params = [{ from, to: tx.to, data: tx.data, value: numberToHex(tx.value ?? 0n), gas: numberToHex(estimate * 120n > leastGas * 100n ? (estimate * 120n) / 100n : leastGas) }];
   const request = () => wallet.request({ method: "eth_sendTransaction", params } as never) as Promise<Hex>;
   try {
     return await request();
@@ -95,13 +95,13 @@ export function useTx() {
         }
         show({ done: 2, message: "Confirm in your wallet" });
 
-        let tx: { to: Address; data: Hex; value?: bigint };
+        let tx: { to: Address; data: Hex; value?: bigint; leastGas?: bigint };
         if ("data" in call) tx = call;
         else {
           const made = typeof call === "function" ? call(await deadline()) : call; // read last, so time spent on approvals does not use it up
           // A dry run first, so a transaction that would fail is explained here and never reaches the wallet.
           await reader.simulateContract({ account: account.address, address: made.to, ...made } as never);
-          tx = { to: made.to, value: made.value, data: encodeFunctionData(made as never) };
+          tx = { to: made.to, value: made.value, leastGas: made.leastGas, data: encodeFunctionData(made as never) };
         }
         hash = await send(tx);
         remember({ hash, title, user: account.address });
@@ -131,6 +131,7 @@ export function useTx() {
       } catch (error) {
         const timedOut = (error as Error)?.name === "WaitForTransactionReceiptTimeoutError" || (hash && isOutage(error));
         show({ busy: false, error: timedOut ? "Still waiting for the network. Check the explorer before you try again." : explain(error) });
+        refresh(); // the figures on screen may be the reason it failed
         return false;
       }
     },

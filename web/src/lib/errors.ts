@@ -1,5 +1,8 @@
-import { BaseError, ContractFunctionRevertedError, HttpRequestError, InsufficientFundsError, TimeoutError, ResourceUnavailableRpcError, SwitchChainError, UserRejectedRequestError } from "viem";
+import { BaseError, decodeErrorResult, type Hex, ContractFunctionRevertedError, HttpRequestError, InsufficientFundsError, TimeoutError, ResourceUnavailableRpcError, SwitchChainError, UserRejectedRequestError } from "viem";
+import { curveAbi, kitAbi, picturesAbi, routerAbi } from "@/generated/abis";
 import { chain, native } from "./network";
+
+const known = [...routerAbi, ...curveAbi, ...kitAbi, ...picturesAbi].filter((x) => x.type === "error");
 
 const declined = "You declined the request in your wallet. Nothing was sent.";
 const waiting = "Your wallet already has a request waiting. Open it and answer that one first.";
@@ -16,6 +19,13 @@ const reasons: Record<string, string> = {
   InvalidName: "The contract refused this name. Use English letters, digits and single spaces, up to 32 characters.",
   InvalidSymbol: "The contract refused this symbol. Use 2 to 10 English letters and digits.",
   InvalidSupply: "The contract refused this supply. Use a whole number from 1 to 1,000,000,000,000,000.",
+  TooLittle: "The price moved past your slippage limit. Nothing was traded. Try again, or raise the limit.",
+  AlreadyMoved: "This token has just moved to its pool. Trade it on the Swap page.",
+  PoolNotOpenYet: "This pool opens by itself when the curve reaches its goal. Nobody can add to it before.",
+  WouldBeLost: "Tokens sent to this address would be lost, so the token refused. To sell, use the Sell button.",
+  PoolNotEmpty: "The move to the pool was stopped by a safety check. You can still sell on the curve.",
+  BadPrice: "The test price could not be read, so no token can be created now. Trading is not affected.",
+  WrongEnding: "The address found for this token did not match. Go back to the details and try again.",
   NotCreator: "Only the wallet that created this token can change its picture.",
   NotJpeg: "The contract refused this picture. Choose it again.",
   TooLarge: "The contract refused this picture because it is too large.",
@@ -25,6 +35,17 @@ const reasons: Record<string, string> = {
 
 /** The network could not be reached. Wallets report their own failures differently, so this is never one of those. */
 export const isOutage = (error: unknown) => error instanceof BaseError && Boolean(error.walk((e) => e instanceof HttpRequestError || e instanceof TimeoutError));
+
+/** The gas estimate also sees trades that wait for the next block, so it can fail after a good dry run. It gives only a code. */
+function nameOf(error: BaseError) {
+  const data = (error.walk((e) => typeof (e as { data?: unknown }).data === "string") as { data?: Hex } | null)?.data;
+  if (!data) return;
+  try {
+    return decodeErrorResult({ abi: known, data }).errorName;
+  } catch {
+    return; // a code from some other contract
+  }
+}
 
 export function explain(error: unknown): string {
   if (error instanceof BaseError) {
@@ -38,6 +59,8 @@ export function explain(error: unknown): string {
       if (name && reasons[name]) return reasons[name];
       return `The contract refused this${name ? ` (${name})` : ""}. Nothing was changed.`;
     }
+    const name = nameOf(error);
+    if (name && reasons[name]) return reasons[name];
     if (isOutage(error)) return `${chain.name} is not answering, so this was not sent to your wallet. Try again when it returns.`;
     return error.shortMessage;
   }

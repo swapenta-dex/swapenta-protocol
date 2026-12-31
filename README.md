@@ -2,16 +2,39 @@
 
 [![Checks](https://github.com/swapenta-dex/swapenta-protocol/actions/workflows/ci.yml/badge.svg)](https://github.com/swapenta-dex/swapenta-protocol/actions/workflows/ci.yml)
 
-A decentralized exchange on QMS Testnet that follows each trade until the network can no longer reverse it.
+A decentralized exchange and token launchpad on QMS Testnet. It follows each trade until the network can no longer reverse it, and new tokens end in a pool whose liquidity nobody can withdraw.
 
 **Live app:** https://swapenta.com
 **Updates:** https://x.com/Swapenta
 
 > **Testnet only. Not independently audited.** Tokens here have no value, and the contracts must not be used with real funds. Swapenta is an independent project and is not affiliated with QMS Network. Read the [internal security review](SECURITY-REVIEW.md).
 
+<p align="center">
+<img src="docs/images/home.webp" width="30%" alt="Swapenta home page">
+<img src="docs/images/curve.webp" width="30%" alt="A token on its bonding curve, with the warnings shown before a purchase">
+<img src="docs/images/locked.webp" width="30%" alt="A token after its move, with 100% of its pool locked">
+</p>
+
+*The live site on QMS Testnet, 31 December 2026.*
+
+## Shown on the live network
+
+On 31 December 2026, a token went through its whole life on QMS Testnet, with three people and real wallets:
+
+| Step | Result |
+|---|---|
+| [Created](https://testnet.qmsscan.io/tx/0x8eb8bdcd378ec20a9e92faa90d8e7b489f4e48aa04d971b44b4fb4aeecac3b27) | 1,000,000,000 on the curve, none for the creator |
+| Bought by three wallets | 20.06 QMS in total, the figure calculated before |
+| [Moved to a pool by itself](https://testnet.qmsscan.io/tx/0xcf11b487fe2cd1505d519051c73982293744d8451b8493f97d2234aa8b9102bf) | 20 QMS and 200,000,000 tokens, inside the last purchase |
+| [Liquidity](https://testnet.qmsscan.io/address/0xD524a9c129844b84147Bad33975eC8aD10d01bFC) | 100% locked |
+| [Sold in the pool](https://testnet.qmsscan.io/tx/0xe03846a1d82b9a321b5ebdc291b14fcc4ed8688d4b68e153fff2767194717c83) | Exactly the amount that the app had shown |
+
+Every transaction is in the [test record](docs/testnet-tests-2026-12-31.md).
+
 ## What makes it different
 
 - **Finality you can see.** QMS separates a block being executed from it being final. Swapenta shows both for every trade, instead of calling a trade done too early.
+- **A launch without a head start.** On the [bonding curve](docs/bonding-curve.md) a creator receives no tokens and pays the same price as everyone else. At its goal a token moves to a pool by itself, and that liquidity is locked for good. No one can mint more, freeze a holder or stop trading, Swapenta included.
 - **The cost before the signature.** Price impact, fee, route and the least you can receive appear before the wallet opens.
 - **No admin pause on withdrawals.** Our contracts have no upgrade path and no admin function that can stop withdrawals. Issuers of outside tokens may still restrict or freeze their own tokens.
 - **A fee split fixed in the contract.** 0.30% per pool: 0.25% to liquidity providers, 0.05% to the treasury.
@@ -34,8 +57,9 @@ A decentralized exchange on QMS Testnet that follows each trade until the networ
 | Other browser wallets | Implemented, not tested | Discovered through EIP-6963. No other wallet has been tested yet |
 | Perps | In progress | A practice screen with pretend money. It has no contracts |
 | Testing by people outside the project | In progress | |
-| Token Creator | Implemented, Tested | Fixed supply test tokens. See the [design](docs/token-creator.md) and its [tests](docs/testnet-tests-2026-12-31.md) |
-| Pictures for created tokens | In progress | Built and [tested locally](docs/token-pictures.md). Its contract is not deployed |
+| Token Creator, first version | Implemented, Tested | Its tokens still work. New tokens now start on the curve. See the [design](docs/token-creator.md) |
+| Bonding curve: new tokens start at a low price and move to a locked pool, addresses end in 5555 | Implemented, Tested | See the [design](docs/bonding-curve.md) and its [tests on the live network](docs/testnet-tests-2026-12-31.md#bonding-curve). The dollar price of QMS in it is made up for testing |
+| Pictures for created tokens | Implemented, Tested | Kept on the network, without a server. See the [design](docs/token-pictures.md) |
 | WalletConnect, Bridge, more networks | Planned | See the [roadmap](ROADMAP.md) |
 | Mainnet | Not available | The tooling refuses it without an audit and a signed approval |
 
@@ -51,10 +75,13 @@ flowchart TB
     App -. "reference prices only" .-> Prices["CoinGecko or Coinbase"]
     Wallet -- "sends signed transactions" --> RPC
     RPC --> Router
+    RPC --> Curve
 
     subgraph QMS["QMS Testnet, chain ID 19480"]
         Router["SwapentaRouter<br/>limits, deadlines, routes"] --> Pools["SwapentaPair pools<br/>reserves and LP tokens"]
         Router --> WQMS["WQMS<br/>wrapped QMS"]
+        Curve["SwapentaCurve<br/>creates tokens and sells them first"] -- "at the goal: all QMS and the other tokens, locked" --> Pools
+        Curve -- "0.30% fee" --> Treasury
         Router -- "finds or creates pools" --> Factory["SwapentaFactory"]
         Factory -- "creates" --> Pools
         Pools -- "0.05% fee" --> Treasury["Treasury wallet"]
@@ -86,6 +113,9 @@ There is no Swapenta server. The site is a set of static files, and the wallet a
 | WQMS | [`0x9450eDe6d8b44133db530873928168421996fBCF`](https://testnet.qmsscan.io/address/0x9450eDe6d8b44133db530873928168421996fBCF) | Verified |
 | TestTokenKit | [`0xD79d548465882CB323d8916A9366aD5880968D72`](https://testnet.qmsscan.io/address/0xD79d548465882CB323d8916A9366aD5880968D72) | Verified |
 | SwapentaTokenCreator | [`0xF18800B99794e85d45959f1D33e5e0F220C0F74D`](https://testnet.qmsscan.io/address/0xF18800B99794e85d45959f1D33e5e0F220C0F74D) | Not yet |
+| SwapentaCurve | [`0xD6BA2348eE24fd0611085e2451d2D5B370a6FdBC`](https://testnet.qmsscan.io/address/0xD6BA2348eE24fd0611085e2451d2D5B370a6FdBC) | Not yet |
+| TestReferencePrice, a made-up price | [`0xd8Bd4b82415ecd13798e6463D67c62A4d3FBA64E`](https://testnet.qmsscan.io/address/0xd8Bd4b82415ecd13798e6463D67c62A4d3FBA64E) | Not yet |
+| SwapentaTokenPictures | [`0xa7413277b4B43cedDE2612AC39D9bD96f2C3A72A`](https://testnet.qmsscan.io/address/0xa7413277b4B43cedDE2612AC39D9bD96f2C3A72A) | Not yet |
 
 ### Outside test tokens
 
@@ -127,6 +157,7 @@ The test tokens are worthless and unrelated to the real coins.
 2. Open https://swapenta.com. On a phone, open it inside the MetaMask app's browser.
 3. Connect, and approve adding QMS Testnet if the wallet asks.
 4. Swap QMS for a test token, or take tUSD and old test tokens on the Tokens page.
+5. On the Curve page, create a token, or open one by its address to buy and sell it.
 
 Use a new wallet that holds nothing of value. Swapenta never asks for a recovery phrase or a private key.
 

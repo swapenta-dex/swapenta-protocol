@@ -1,13 +1,13 @@
 import { formatEther, numberToHex } from "viem";
-import { deploy, deployCreator } from "../lib/deploy.mjs";
+import { confirmTokenTool, deploy, nextTokenTool } from "../lib/deploy.mjs";
 
 const { bundle, testnet, approval } = JSON.parse(document.getElementById("data").textContent);
 const { network, treasury, bytecodeHash } = bundle;
 const $ = (id) => document.getElementById(id);
-const creator = bundle.kind === "creator";
-const names = creator ? ["SwapentaTokenCreator"] : network.wrappedNative ? ["SwapentaFactory", "SwapentaRouter"] : ["SwapentaFactory", "WQMS", "SwapentaRouter"];
+const tools = bundle.kind === "tools";
+const names = tools ? ["TestReferencePrice", "SwapentaCurve", "SwapentaTokenPictures"] : network.wrappedNative ? ["SwapentaFactory", "SwapentaRouter"] : ["SwapentaFactory", "WQMS", "SwapentaRouter"];
 const labels = { waiting: "Waiting for the network", signing: "Confirm in wallet", done: "Deployed" };
-const storageKey = `swapenta-deploy:${network.chainId}:${bytecodeHash}:${treasury ?? "creator"}`;
+const storageKey = `swapenta-deploy:${network.chainId}:${bytecodeHash}:${treasury ?? `${bundle.goalUsd}:${bundle.testUsd}`}`;
 
 let account;
 let state = load();
@@ -46,10 +46,16 @@ function showResult(deployment) {
 
 $("network").textContent = `${network.name} (chain ${network.chainId})`;
 $("deployer").textContent = network.deployer;
-if (creator) {
-  $("title").textContent = "Deploy Token Creator";
-  $("intro").textContent = "One transaction, confirmed in your wallet. It adds one new contract and changes nothing that is already deployed. This page never asks for a recovery phrase or private key.";
+if (tools) {
+  $("title").textContent = "Deploy the bonding curve";
+  $("intro").textContent = "Three transactions, signed one at a time. The page shows each one before you sign, and stops after each one. They add three new contracts and change nothing that is already deployed. This page never asks for a recovery phrase or private key.";
   $("treasury").parentElement.remove();
+  const dollars = (n) => `$${Number(formatEther(BigInt(n))).toLocaleString("en-US")}`;
+  const goal = formatEther((BigInt(bundle.goalUsd) * 10n ** 18n) / BigInt(bundle.testUsd));
+  $("price").textContent = `${dollars(bundle.testUsd)} for 1 test QMS. A made-up number for testing, not a market price.`;
+  $("goal").textContent = `${goal} test QMS. It is counted as ${dollars(bundle.goalUsd)} only by the made-up price. That is a calculation, not a real value.`;
+  $("uses").textContent = `Factory\n${bundle.factory}\nWQMS\n${bundle.wqms}\nToken Creator\n${bundle.creatorV1}`;
+  $("settings").hidden = false;
 } else $("treasury").textContent = treasury;
 for (const name of names) {
   const item = document.createElement("li");
@@ -110,7 +116,7 @@ async function accessOnThisNetwork(provider) {
 }
 
 async function run(provider) {
-  const deployment = await (creator ? deployCreator : deploy)({
+  const deployment = await deploy({
     provider, from: account, bundle, testnet, approval, sent: state.sent,
     onStep: ({ name, status, hash, address }) => {
       if (status === "waiting") {
@@ -126,6 +132,64 @@ async function run(provider) {
   showResult(deployment);
 }
 
+// The bonding curve: one transaction for each visit to the wallet. Nothing is sent until its details were on the screen.
+const made = () => (state.contracts ??= {});
+const wasSent = () => names.find((name) => state.sent[name] && !made()[name]);
+let shown;
+
+function showStage() {
+  const done = names.filter((name) => made()[name]);
+  for (const name of done) step(name, "done", `${made()[name]}\nTransaction ${state.sent[name]}`);
+  $("next").hidden = true;
+  shown = null;
+  if (!done.length) return;
+  const all = done.length === names.length;
+  $("output").value = JSON.stringify({ chainId: network.chainId, bytecodeHash, contracts: made(), transactions: Object.fromEntries(done.map((name) => [name, state.sent[name]])) }, null, 2);
+  $("result").hidden = false;
+  $("action").hidden = all;
+  $("action").textContent = `Show ${done.length + 1} of ${names.length}: ${names[done.length]}`;
+  say(all ? `All three are deployed and verified on ${network.name}.` : `${done.at(-1)} is deployed and checked. Nothing else was sent.`, "ok");
+}
+
+async function finishSent(provider) {
+  const name = wasSent();
+  step(name, "waiting", state.sent[name]);
+  made()[name] = await confirmTokenTool({ provider, bundle, contracts: made(), name, hash: state.sent[name] });
+  save();
+  showStage();
+}
+
+async function toolsTap(provider) {
+  if (wasSent()) return finishSent(provider); // a reload lost the wait, not the transaction
+  const next = await nextTokenTool({ provider, from: account, bundle, contracts: made() });
+  if (!next) return showStage();
+  if (shown !== next.name) {
+    const rows = {
+      Contract: `${next.name}, ${next.number} of ${next.of}`,
+      Type: "Creates a new contract. It has no recipient.",
+      Value: `0 ${network.nativeCurrency.symbol}`,
+      "Address it will get": next.address,
+      "Gas expected": `${next.gas.toLocaleString("en-US")}, limit ${next.limit.toLocaleString("en-US")}`,
+      "Network fee, about": `${Number(formatEther(next.cost)).toFixed(8)} test ${network.nativeCurrency.symbol}`,
+      "Account's transaction number": String(next.nonce),
+    };
+    $("details").replaceChildren(...Object.entries(rows).map(([name, value]) => {
+      const row = document.createElement("div");
+      row.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value }));
+      return row;
+    }));
+    $("next").hidden = false;
+    $("action").textContent = `Sign ${next.number} of ${next.of}: ${next.name}`;
+    shown = next.name;
+    return say("Nothing has been sent. Read the details above first.");
+  }
+  step(next.name, "signing");
+  say("Compare with your wallet, then confirm there.");
+  state.sent[next.name] = await provider.request({ method: "eth_sendTransaction", params: [next.transaction] });
+  save();
+  await finishSent(provider);
+}
+
 $("action").addEventListener("click", async () => {
   const provider = window.ethereum;
   if (!provider) return say("No wallet found. Open this page in the browser inside the MetaMask app.", "error");
@@ -133,11 +197,12 @@ $("action").addEventListener("click", async () => {
   say("");
   try {
     await connect(provider); // repeated before deploying, since the account can change
-    if ($("action").dataset.ready) await run(provider);
+    if (tools) await toolsTap(provider);
+    else if ($("action").dataset.ready) await run(provider);
     else {
       $("action").dataset.ready = "1";
       $("action").textContent = Object.keys(state.sent).length ? "Continue deployment" : "Deploy";
-      say(creator ? "Connected. Nothing has been sent yet." : "Connected. Check the treasury address above before you continue.");
+      say("Connected. Check the treasury address above before you continue.");
     }
   } catch (error) {
     if (error.failedContract) {
@@ -166,3 +231,4 @@ $("copy").addEventListener("click", async () => {
 });
 
 if (state.deployment) showResult(state.deployment);
+if (tools) showStage();

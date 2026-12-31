@@ -2,13 +2,31 @@
 
 Only changes that were made and checked are listed. Plans are in the [roadmap](ROADMAP.md).
 
+## Version 13: bonding curve, 31 December 2026
+
+Live on https://swapenta.com. Three contracts were added. Nothing that was already deployed changed.
+
+### Added
+
+- Bonding curve: new tokens have a fixed supply of one billion, all of it for sale or for the pool, none for the creator, and an address that ends in 5555. At the goal, a token moves to a pool by itself and its liquidity is locked. Details are in [docs/bonding-curve.md](docs/bonding-curve.md).
+- A Curve page with your tokens and their progress, and a page to buy and sell each one. Warnings about loss and about the made-up price stand above every trade.
+- Pictures for created tokens. Details are in [docs/token-pictures.md](docs/token-pictures.md).
+- A deploy page that signs one contract at a time, shows the details first, and stops if an address, the gas or an earlier contract is not as reviewed.
+- Hostile tests: random calls by any sender, with any address and amount.
+- Results of the [tests on the live network](docs/testnet-tests-2026-12-31.md#bonding-curve), with three people.
+
+### Improved
+
+- A clear message when a price moves between the check and the signature. Before, Swap could show an error code there. No money was at risk.
+- Created tokens show more of their address, since many end in the same four characters.
+
 ## Token Creator and new pools, 31 December 2026
 
 ### Added
 
 - Token Creator: create a fixed supply test token, import it, and open a pool for it. The contract is `0xF18800B99794e85d45959f1D33e5e0F220C0F74D`.
 - Four pools against QMS on testnet: USDC, USDT, WETH and WBTC. These are outside test tokens with an unlimited minter.
-- A deploy page for Token Creator alone. It works on test networks only.
+- A deploy page for Token Creator alone. It worked on test networks only.
 - Results of the [tests on testnet](docs/testnet-tests-2026-12-31.md).
 
 The earlier contracts, their addresses and their pools did not change.

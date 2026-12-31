@@ -1,10 +1,12 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { poolsFor } from "@repo/lib/created-tokens.mjs";
 import { tradeMarket, tradePools } from "@repo/lib/markets.mjs";
 import { minusSlippage, plusSlippage, quoteExactIn, quoteExactOut } from "@repo/lib/amm.mjs";
 import { routerAbi } from "@/generated/abis";
 import { useBalances, usePools, useUnreachable } from "@/lib/data";
+import { importedTokens } from "@/lib/created";
 import { amount, parseAmount, percent } from "@/lib/format";
 import { contracts, tokenAt, tokenBySymbol, tokens, type Token, faucetUrl, idOf, isCreated, native } from "@/lib/network";
 import { useSlippage } from "@/lib/settings";
@@ -21,9 +23,13 @@ import { useConnected, WalletButton } from "./Wallet";
 type Quote = { path: Address[]; amountIn: bigint; amountOut: bigint; impactBps: number; feeBps: number };
 const GAS_RESERVE = parseEther("0.01"); // kept back so "Use max" leaves enough for the fee
 
+/** A symbol for listed tokens, an address for created ones. */
+const named = (text: string | null) => tokenBySymbol(text) ?? importedTokens().find((t) => idOf(t) === text?.toLowerCase());
+
 export function SwapCard() {
-  const [from, setFrom] = useState<Token>(tokens[0]);
-  const [to, setTo] = useState<Token | undefined>(() => tokenBySymbol("tUSD") ?? tokens[1]);
+  const params = useSearchParams();
+  const [from, setFrom] = useState<Token>(() => named(params.get("from")) ?? tokens[0]);
+  const [to, setTo] = useState<Token | undefined>(() => [named(params.get("to")), tokenBySymbol("tUSD"), ...tokens].find((t) => t && t.address !== from.address));
   const [text, setText] = useState("");
   const [exact, setExact] = useState<"in" | "out">("in");
   const [accepted, setAccepted] = useState("");

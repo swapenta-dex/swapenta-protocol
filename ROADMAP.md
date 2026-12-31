@@ -18,7 +18,7 @@ Dates move if an audit, an oracle or a network reset requires it.
 - Invite at least 25 testers from outside the project and record what stops them.
 - Fix the ten most common problems. Publish the list.
 - Show QMS's own finality more clearly: how long each trade took to become final.
-- Target: 100 swaps by at least 25 wallets that are not ours.
+- Target: 100 swaps by at least 25 wallets that are not ours. The first two took part in the curve test on 31 December 2026.
 
 ### Days 31 to 60: harder to break
 
@@ -55,7 +55,17 @@ Settings for each network in one place, with a backup for reading. The app is st
 Anyone can create a test token on QMS Testnet and open a pool for it. The supply is fixed, with no owner, no later minting, no transfer tax and no pause. It is a separate contract, and the earlier contracts did not change. See the [design](docs/token-creator.md) and the [tests on testnet](docs/testnet-tests-2026-12-31.md).
 
 - Every created token is marked as made by a user. Swapenta does not review them.
-- In progress: a small [picture](docs/token-pictures.md) chosen by the token's creator. Its contract is not deployed.
+- A small [picture](docs/token-pictures.md) chosen by the token's creator — Implemented, Tested.
+
+### Bonding curve — Implemented, Tested
+
+New tokens start on a [bonding curve](docs/bonding-curve.md). Their creators receive none, and at the goal a token moves to a pool whose liquidity is locked. It was [tested on the live network](docs/testnet-tests-2026-12-31.md#bonding-curve) with three people on 31 December 2026.
+
+Planned next:
+
+- Testing with more people, and a list of what stops them.
+- Verified source for the newest contracts on QMSScan.
+- An independent QMS price, if a provider offers one. The price used today is made up, and mainnet cannot start without a real one.
 
 ### 4. Testnet bridge between Sepolia and QMS — Planned
 

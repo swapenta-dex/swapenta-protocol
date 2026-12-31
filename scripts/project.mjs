@@ -1,6 +1,6 @@
 // File access for the scripts: network files, build output and deployment records.
 import { readFile, readdir, writeFile } from "node:fs/promises";
-import { concat, keccak256 } from "viem";
+import { concat, keccak256, parseEther } from "viem";
 
 const root = new URL("../", import.meta.url);
 export const readJson = async (path) => JSON.parse(await readFile(new URL(path, root), "utf8"));
@@ -37,10 +37,12 @@ export async function createBundle(network, treasury) {
   return { network, treasury, bytecodeHash, artifacts };
 }
 
-/** The same for Token Creator alone. Its bytecode contains the token's. */
-export async function creatorBundle(network) {
-  const SwapentaTokenCreator = await artifact("SwapentaTokenCreator");
-  return { kind: "creator", network, bytecodeHash: keccak256(SwapentaTokenCreator.bytecode), artifacts: { SwapentaTokenCreator } };
+/** The same for the bonding curve, its test price and token pictures. They work with the contracts that are already live. */
+export async function toolsBundle(network, live) {
+  const artifacts = {};
+  for (const name of ["TestReferencePrice", "SwapentaCurve", "SwapentaTokenPictures"]) artifacts[name] = await artifact(name);
+  const { goalUsd, testUsdPerQms } = (await readJson("config/launch.json")).testnet;
+  return { kind: "tools", goalUsd: String(parseEther(goalUsd)), testUsd: String(parseEther(testUsdPerQms)), network, creatorV1: live.SwapentaTokenCreator, factory: live.SwapentaFactory, wqms: live.WQMS, bytecodeHash: keccak256(concat(Object.values(artifacts).map((a) => a.bytecode))), artifacts };
 }
 
 export function httpProvider(url) {

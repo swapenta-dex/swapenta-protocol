@@ -29,6 +29,8 @@ export function parseAmount(text: string, decimals: number): bigint | null {
 
 export const percent = (bps: number) => (bps > 0 && bps < 1 ? "<0.01%" : `${(bps / 100).toFixed(2)}%`);
 export const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+/** For created tokens. Many end in 5555, so four characters at the end would tell nothing apart. */
+export const shortToken = (a: string) => `${a.slice(0, 10)}…${a.slice(-8)}`;
 
 /** A display total in the unit token. */
 export const units = (value: number) =>
@@ -36,3 +38,5 @@ export const units = (value: number) =>
 
 /** A price keeps five significant digits, so 1.0033 is not shown as 1. */
 export const price = (value: number) => value.toLocaleString("en-US", { maximumSignificantDigits: Math.max(5, Math.trunc(Math.abs(value)).toString().length) });
+/** A setting written in dollars, such as "$10,000" or "$0.50". Never used for a market price. */
+export const testDollars = (s: string) => Number(s).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(Number(s)) ? 0 : 2 });

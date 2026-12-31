@@ -1,14 +1,15 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { Address, Hex } from "viem";
+import { toFunctionSelector, type AbiFunction, type Address, type Hex } from "viem";
 import { useConnection, usePublicClient } from "wagmi";
 import { decodeLogs, pricesIn, summarize } from "@repo/lib/activity.mjs";
 import { listedPools, withCreatedPrices } from "@repo/lib/created-tokens.mjs";
 import { marketOf } from "@repo/lib/markets.mjs";
+import { curveAbi } from "@/generated/abis";
 import { useBlocks, usePools, type Pool } from "./data";
 import { amount } from "./format";
-import { chain, contracts, decimalsOf, explorerApi, isCreated, kit, tokenAt, tokenCreator, unitOf, type Market } from "./network";
+import { chain, contracts, curve, decimalsOf, explorerApi, isCreated, kit, tokenAt, tokenCreators, tokenPictures, unitOf, type Market } from "./network";
 import { recent } from "./recent";
 
 type RawLog = { address: Address; blockNumber: Hex; timeStamp: Hex; logIndex: Hex; transactionHash: Hex; data: Hex; topics: (Hex | null)[] };
@@ -67,6 +68,9 @@ export function usePrices(market: Market): Record<string, number> {
   }, [data, market]);
 }
 
+const curveTitles: Record<string, string> = Object.fromEntries(([["create", "Created a test token"], ["buy", "Bought on a curve"], ["sell", "Sold on a curve"], ["collectFees", "Sent curve fees to the treasury"]] as const)
+  .map(([name, title]) => [toFunctionSelector(curveAbi.find((x) => x.type === "function" && x.name === name) as AbiFunction), title]));
+
 export type HistoryItem = { hash: Hex; title: string; time: number; state: "waiting" | "failed" | "executed" | "final" };
 
 const say = (parts: { token: string; amount: bigint }[], join: string) =>
@@ -94,7 +98,9 @@ export function useHistory() {
           return [{ ...base, title }];
         }
         if (kit && to === kit.address.toLowerCase()) return [{ ...base, title: tx.methodId === "0x4e71d92d" ? "Got test tokens" : "Opened the first pools" }];
-        if (tokenCreator && to === tokenCreator.toLowerCase()) return [{ ...base, title: "Created a test token" }];
+        if (curve && to === curve.toLowerCase()) return [{ ...base, title: curveTitles[tx.methodId] ?? "Used a curve" }];
+        if (tokenCreators.some((c) => c.toLowerCase() === to)) return [{ ...base, title: "Created a test token" }];
+        if (tokenPictures && to === tokenPictures.toLowerCase()) return [{ ...base, title: "Changed a token picture" }];
         return [];
       });
       const known = new Set(txs.map((t) => t.hash));

@@ -1,24 +1,24 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
-import {Test} from "forge-std/Test.sol";
+import {CurveBase} from "./Curve.t.sol";
 import {CreatedToken} from "../src/creator/CreatedToken.sol";
 import {SwapentaTokenCreator} from "../src/creator/SwapentaTokenCreator.sol";
-import {SwapentaTokenPictures} from "../src/creator/SwapentaTokenPictures.sol";
+import {ITokenCreator, SwapentaTokenPictures} from "../src/creator/SwapentaTokenPictures.sol";
 
-contract TokenPicturesTest is Test {
+contract TokenPicturesTest is CurveBase {
     SwapentaTokenCreator internal creator;
     SwapentaTokenPictures internal pictures;
-    address internal alice = makeAddr("alice");
-    address internal bob = makeAddr("bob");
     address internal moon;
 
     event PictureSet(address indexed token, address indexed creator, bytes32 hash);
     event PictureRemoved(address indexed token, address indexed creator);
 
-    function setUp() public {
+    function setUp() public override {
+        super.setUp();
         creator = new SwapentaTokenCreator();
-        pictures = new SwapentaTokenPictures(creator);
+
+        pictures = new SwapentaTokenPictures(ITokenCreator(address(creator)), ITokenCreator(address(curve)));
         vm.prank(alice);
         moon = creator.create("Moon Coin", "MOON", 1_000);
     }
@@ -65,6 +65,33 @@ contract TokenPicturesTest is Test {
         pictures.set(address(0xBEEF), jpeg(100, 0)); // not made by Token Creator
         vm.expectRevert(SwapentaTokenPictures.NotCreator.selector);
         pictures.set(address(0), jpeg(100, 0));
+    }
+
+    function test_worksForTokensOfBothCreators() public {
+        address sun = launch(bob, "Sun Coin");
+        vm.prank(bob);
+        pictures.set(sun, jpeg(200, 0x02));
+        assertEq(pictures.pictureOf(sun), jpeg(200, 0x02));
+        vm.prank(alice);
+        vm.expectRevert(SwapentaTokenPictures.NotCreator.selector);
+        pictures.set(sun, jpeg(100, 0));
+        vm.prank(bob);
+        vm.expectRevert(SwapentaTokenPictures.NotCreator.selector);
+        pictures.set(moon, jpeg(100, 0));
+    }
+
+    /// Unknown tokens have the zero address as creator. A caller at that address must be refused as well.
+    function test_theZeroAddressIsNobody() public {
+        address sun = launch(bob, "Sun Coin");
+        address[3] memory tokens = [moon, sun, address(0xBEEF)];
+        for (uint256 i; i < 3; ++i) {
+            vm.startPrank(address(0));
+            vm.expectRevert(SwapentaTokenPictures.NotCreator.selector);
+            pictures.set(tokens[i], jpeg(100, 0));
+            vm.expectRevert(SwapentaTokenPictures.NotCreator.selector);
+            pictures.remove(tokens[i]);
+            vm.stopPrank();
+        }
     }
 
     function test_eachTokenKeepsItsOwnPicture() public {

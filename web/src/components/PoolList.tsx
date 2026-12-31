@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { mayOpen } from "@repo/lib/markets.mjs";
 import { usePools, type Pool } from "@/lib/data";
-import { amount, percent, shortAddress } from "@/lib/format";
+import { amount, percent, shortToken } from "@/lib/format";
 import { explorer, idOf, native, tokenAt, tokens, unitOf } from "@/lib/network";
 import { PoolsWaiting } from "./LiveChain";
 import { Coin } from "./TokenField";
@@ -49,7 +49,7 @@ function Row({ p }: { p: Pool }) {
   return (
     <li>
       <h2><Coin token={t0} /><Coin token={t1} /> {t0.symbol} and {t1.symbol}</h2>
-      {made && <p className="made">Created by a user, not reviewed. Address {shortAddress(made.address)}</p>}
+      {made && <p className="made">Created by a user, not reviewed. Address {shortToken(made.address)}</p>}
       {outside && <p className="muted">{outside.symbol} is an outside test token that one wallet can mint without limit</p>}
       <dl>
         <div><dt>In the pool</dt><dd>{amount(r0, t0.decimals)} {t0.symbol}<br />{amount(r1, t1.decimals)} {t1.symbol}</dd></div>

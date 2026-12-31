@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Fragment, useId, useState } from "react";
 import { valueOf } from "@repo/lib/activity.mjs";
 import { usePrices } from "@/lib/activity";
-import { amount, parseAmount, plainDigits, units, price, shortAddress } from "@/lib/format";
+import { amount, parseAmount, plainDigits, units, price, shortToken } from "@/lib/format";
 import { useTokens } from "@/lib/created";
-import { decimalsOf, idOf, tokenCreator, unitOf, type Market as MarketName, type Token } from "@/lib/network";
+import { decimalsOf, idOf, tokenCreators, unitOf, type Market as MarketName, type Token } from "@/lib/network";
 import { usePicture } from "@/lib/pictures";
 import { dollars, realCoins, useMarketPrices } from "@/lib/market";
 import { Modal } from "./Modal";
@@ -54,13 +54,13 @@ export function TokenField({ label, token, value, balance, exclude, onMax, onVal
               {i === 1 && <h3 className="group">Old tokens</h3>}
               {group.map((t) => (
                 <button key={idOf(t)} className="row-button token-row" data-old={t.retired} onClick={() => (onToken(t), setOpen(false))}>
-                  <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}{t.retired && ", old"}</small>{t.created && <small className="made">Created by a user, {shortAddress(t.address)}</small>}</span>
+                  <Coin token={t} /><span><b>{t.symbol}</b><small>{t.name}{t.retired && ", old"}</small>{t.created && <small className="made">Created by a user, {shortToken(t.address)}</small>}</span>
                   <span className="end num"><Prices token={t} />{balances && <small>You have {amount(balances[idOf(t)] ?? 0n, t.decimals)}</small>}</span>
                 </button>
               ))}
             </Fragment>
           ))}
-          {tokenCreator && <Link className="row-button" href="/import">Import a created token</Link>}
+          {tokenCreators.length > 0 && <Link className="row-button" href="/import">Import a created token</Link>}
           <PriceNote />
         </Modal>
       )}
