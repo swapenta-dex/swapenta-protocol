@@ -1,6 +1,6 @@
 # Token Creator: design
 
-**Status: In Progress.** The owner approved this design and its six recommendations on 31 December 2026. The contract was deployed to QMS Testnet the same day, signed by the owner, at [`0xF18800B99794e85d45959f1D33e5e0F220C0F74D`](https://testnet.qmsscan.io/address/0xF18800B99794e85d45959f1D33e5e0F220C0F74D). Its code on chain matches this repository. It has not had an independent audit. The pages are built and tested on a local copy of the network, and open to users when the next website version is published. Results are in [token-creator-security.md](token-creator-security.md).
+**Status: Implemented, Tested.** The owner approved this design and its six recommendations on 31 December 2026. The contract was deployed to QMS Testnet the same day, signed by the owner, at [`0xF18800B99794e85d45959f1D33e5e0F220C0F74D`](https://testnet.qmsscan.io/address/0xF18800B99794e85d45959f1D33e5e0F220C0F74D). Its code on chain matches this repository. It has not had an independent audit. The pages opened on https://swapenta.com the same day, and the whole journey was [tested from an iPhone](testnet-tests-2026-12-31.md). Results are in [token-creator-security.md](token-creator-security.md).
 
 ## Summary
 

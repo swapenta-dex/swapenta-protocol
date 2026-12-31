@@ -1,6 +1,6 @@
 # New test tokens and the old ones
 
-**Status: live on QMS Testnet since 31 December 2026.** Steps 1 to 5 of the migration below are done, except that only the QMS and USDC pool has had a test withdrawal.
+**Status: live on QMS Testnet since 31 December 2026.** Steps 1 to 5 of the migration below are done, except that only the QMS and USDC pool has had a test withdrawal. Results: [tests on testnet](testnet-tests-2026-12-31.md).
 
 ## What changes
 

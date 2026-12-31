@@ -2,7 +2,18 @@
 
 Only changes that were made and checked are listed. Plans are in the [roadmap](ROADMAP.md).
 
-## Unreleased
+## Token Creator and new pools, 31 December 2026
+
+### Added
+
+- Token Creator: create a fixed supply test token, import it, and open a pool for it. The contract is `0xF18800B99794e85d45959f1D33e5e0F220C0F74D`.
+- Four pools against QMS on testnet: USDC, USDT, WETH and WBTC. These are outside test tokens with an unlimited minter.
+- A deploy page for Token Creator alone. It works on test networks only.
+- Results of the [tests on testnet](docs/testnet-tests-2026-12-31.md).
+
+The earlier contracts, their addresses and their pools did not change.
+
+## Also published on 31 December 2026
 
 The deployed contracts and their addresses did not change.
 
@@ -15,8 +26,6 @@ The deployed contracts and their addresses did not change.
 - A notice when the connected wallet is on another network, with a button to switch and the details for adding QMS Testnet by hand.
 - Wallet pictures in the connect window. Names are shortened, and pictures are never loaded from the internet.
 - Checks that refuse two networks with the same chain ID, and a real-money network filed as a testnet.
-
-- Token Creator: the contract, its tests, and pages to create and import a token. The contract is not deployed, so the pages say "not open yet" and nothing links to them.
 
 ### Fixed
 

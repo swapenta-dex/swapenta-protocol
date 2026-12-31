@@ -34,7 +34,8 @@ A decentralized exchange on QMS Testnet that follows each trade until the networ
 | Other browser wallets | Implemented, not tested | Discovered through EIP-6963. No other wallet has been tested yet |
 | Perps | In progress | A practice screen with pretend money. It has no contracts |
 | Testing by people outside the project | In progress | |
-| Token Creator | In progress | The contract is on testnet. The pages are not published yet |
+| Token Creator | Implemented, Tested | Fixed supply test tokens. See the [design](docs/token-creator.md) and its [tests](docs/testnet-tests-2026-12-31.md) |
+| Pictures for created tokens | Planned | |
 | WalletConnect, Bridge, more networks | Planned | See the [roadmap](ROADMAP.md) |
 | Mainnet | Not available | The tooling refuses it without an audit and a signed approval |
 
