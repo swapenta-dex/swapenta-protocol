@@ -14,7 +14,10 @@
     "record-deploy": "node scripts/record-deploy.mjs",
     "generate": "node scripts/generate-web.mjs",
     "dev": "npm run dev -w web",
-    "build": "npm run generate && npm run build -w web"
+    "build": "npm run generate && npm run build -w web",
+    "scan": "node scripts/scan-secrets.mjs --history",
+    "check-live": "node scripts/check-deployment.mjs",
+    "check-slither": "node scripts/check-slither.mjs"
   },
   "dependencies": {
     "viem": "2.58.16"
@@ -24,5 +27,8 @@
   },
   "workspaces": [
     "web"
-  ]
+  ],
+  "overrides": {
+    "ws": "8.23.4"
+  }
 }

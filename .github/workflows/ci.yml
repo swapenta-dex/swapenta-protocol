@@ -1,16 +1,20 @@
 name: ci
-on: [push, workflow_dispatch]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+# Actions are pinned to exact commits, so a moved tag cannot change what runs here.
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
         with:
           version: v1.7.1
       - run: npm ci
@@ -18,5 +22,38 @@ jobs:
         working-directory: contracts
       - run: npm test
       - run: npm run build
+      - run: npm run typecheck -w web
       - run: git diff --exit-code config web/src/generated web/public
       - run: npm run check -- testnet
+      - name: The live contracts are still the code in this repository
+        run: npm run check-live
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with:
+          version: v1.7.1
+      - name: No secrets or private papers, now or in the history
+        run: npm run scan
+      - name: Known vulnerabilities in dependencies
+        run: npm audit --audit-level=high && npm audit --audit-level=high --prefix contracts
+      - run: npm ci && npm ci --prefix contracts
+      - name: Slither
+        run: |
+          pip install slither-analyzer==0.11.6
+          cd contracts
+          slither . --filter-paths "node_modules|test" --json ../slither.json || true
+          cd ..
+          npm run check-slither -- slither.json

@@ -35,7 +35,7 @@ The review found no critical or high severity issue. That does not prove that no
 | 2 | Handling of unusually large token balances | Low | Version 2 |
 | 3 | Tokens that charge a fee on transfer | Low | Version 2 and token listing rules |
 | 4 | Rounding in very small pools | Informational | Version 2 |
-| 5 | Wording about withdrawals on the website | Low | Corrected text prepared |
+| 5 | Wording about withdrawals on the website | Low | Corrected |
 
 Test tokens have no value, so no real funds are at risk on the current deployment. Technical details will be shared with an independent auditor, and published once the issues are resolved.
 

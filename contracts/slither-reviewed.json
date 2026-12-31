@@ -1,0 +1,35 @@
+{
+  "about": "High and medium Slither results a person has read. Anything not listed here stops the build. Reasons are explained in docs/phase-2.md.",
+  "reviewed": [
+    {
+      "check": "reentrancy-balance",
+      "where": "SwapentaRouter._swap",
+      "times": 1,
+      "reason": "Intended: the output is measured before and after. Router and pairs are both locked."
+    },
+    {
+      "check": "incorrect-equality",
+      "where": "SwapentaPair.swap",
+      "times": 1,
+      "reason": "Rejects an empty result."
+    },
+    {
+      "check": "incorrect-equality",
+      "where": "SwapentaPair.mint",
+      "times": 2,
+      "reason": "Detects the first deposit and rejects an empty one."
+    },
+    {
+      "check": "incorrect-equality",
+      "where": "SwapentaPair.burn",
+      "times": 2,
+      "reason": "Rejects an empty withdrawal."
+    },
+    {
+      "check": "unused-return",
+      "where": "SwapentaRouter._swap",
+      "times": 1,
+      "reason": "The measured balance is used instead."
+    }
+  ]
+}

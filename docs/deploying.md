@@ -8,3 +8,11 @@
 The page saves each transaction hash as soon as it is sent. If the phone reloads the page, "Continue deployment" waits for those transactions instead of sending them again.
 
 Tested with a mock wallet on a local node: missing wallet, wrong account, empty balance, rejected signature, reload halfway, and a full deployment (about 4.6 million gas). In the MetaMask app, the first attempt failed because the account had no permission on the newly added network. The page now requests both together.
+
+# Going back to an earlier version
+
+**Website.** In Cloudflare, open the `swapenta` Pages project and its Deployments list. Open the menu beside an earlier deployment and choose the rollback option. No upload is needed.
+
+**Code.** Releases are tagged. `git checkout site-v5` shows the code before the token pictures and market prices; `git revert <commit>` undoes one change and keeps the history.
+
+**Contracts.** They cannot be changed or rolled back. A new version means new addresses, and the old pools keep working.

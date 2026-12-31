@@ -41,3 +41,10 @@
 - The look follows the owner's approved picture, `brand/design-reference.png`: near-black navy, neon cyan to blue actions, violet as the second accent, the logo inside a glowing pentagon.
 - Prices and figures in that picture are examples and are not used. Perps leverage stays at 20x in the demo, not the 50x drawn there, for the reasons in `perps.md`.
 - **Perps demo prices come from CoinGecko** instead of a simulation, requested by the owner on 29 December 2026. Limits are in `perps.md`.
+
+## Site version 6 (31 December 2026)
+
+- **Market prices beside pool prices**, requested by the owner. Dollar figures belong to the real coins and are labelled so. Swaps still use pool prices only, which replaces decision 8 for display but not for trading. CoinGecko is asked first and Coinbase if it does not answer.
+- **Token pictures** were supplied by the owner. The marks belong to their owners and do not imply a partnership. Names keep the `t` and the word Test.
+- **Every push is checked for secrets, vulnerable dependencies and new Slither results.** The live contracts are compared with this code as well.
+- **`ws` is held at 8.23.4** because the version Viem asks for has published weaknesses. The website does not include that library.
