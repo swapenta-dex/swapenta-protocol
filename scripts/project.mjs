@@ -18,21 +18,29 @@ export async function loadNetwork(name) {
   return { network: networks[name], testnet: networks.testnet };
 }
 
+async function artifact(name) {
+  const out = await readJson(`contracts/out/${name}.sol/${name}.json`);
+  return {
+    abi: out.abi,
+    bytecode: out.bytecode.object,
+    deployedBytecode: out.deployedBytecode.object,
+    immutableReferences: out.deployedBytecode.immutableReferences ?? {},
+  };
+}
+
 /** Everything needed to deploy, taken from the current Foundry build. */
 export async function createBundle(network, treasury) {
   const artifacts = {};
-  for (const name of ["SwapentaFactory", "WQMS", "SwapentaRouter"]) {
-    const out = await readJson(`contracts/out/${name}.sol/${name}.json`);
-    artifacts[name] = {
-      abi: out.abi,
-      bytecode: out.bytecode.object,
-      deployedBytecode: out.deployedBytecode.object,
-      immutableReferences: out.deployedBytecode.immutableReferences ?? {},
-    };
-  }
+  for (const name of ["SwapentaFactory", "WQMS", "SwapentaRouter"]) artifacts[name] = await artifact(name);
   // The factory's bytecode contains the pair's, so this hash covers every contract.
   const bytecodeHash = keccak256(concat(Object.values(artifacts).map((a) => a.bytecode)));
   return { network, treasury, bytecodeHash, artifacts };
+}
+
+/** The same for Token Creator alone. Its bytecode contains the token's. */
+export async function creatorBundle(network) {
+  const SwapentaTokenCreator = await artifact("SwapentaTokenCreator");
+  return { kind: "creator", network, bytecodeHash: keccak256(SwapentaTokenCreator.bytecode), artifacts: { SwapentaTokenCreator } };
 }
 
 export function httpProvider(url) {

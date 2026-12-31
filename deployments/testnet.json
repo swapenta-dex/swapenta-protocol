@@ -6,12 +6,14 @@
     "contracts": {
       "SwapentaFactory": "0x562F233291FEd5990cf244e9a6187f761BeE8C88",
       "WQMS": "0x9450eDe6d8b44133db530873928168421996fBCF",
-      "SwapentaRouter": "0x504bDa0c9B24dFEd85a464D0832d2b78bc95B044"
+      "SwapentaRouter": "0x504bDa0c9B24dFEd85a464D0832d2b78bc95B044",
+      "SwapentaTokenCreator": "0xF18800B99794e85d45959f1D33e5e0F220C0F74D"
     },
     "transactions": {
       "SwapentaFactory": "0xc2bd4b17e2ca3ab3f4c05e788f2ba0f60a18e68ce4caadd95d1712afd49d64d0",
       "WQMS": "0x574c55cbe577bd4d92b5bf048edee13244daed9fe1670a6ac14d4040072b83c5",
-      "SwapentaRouter": "0x5d128cc415b026a776f01be507c57289ef1ccfc62fdccc0f19188be577e76fb6"
+      "SwapentaRouter": "0x5d128cc415b026a776f01be507c57289ef1ccfc62fdccc0f19188be577e76fb6",
+      "SwapentaTokenCreator": "0x46a27741e253c495c1227688f1fc1dc06c2adfb77e74f4d5e2f686f6032baf3e"
     },
     "recordedOn": "2026-12-29"
   },

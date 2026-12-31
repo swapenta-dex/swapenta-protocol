@@ -34,7 +34,8 @@ A decentralized exchange on QMS Testnet that follows each trade until the networ
 | Other browser wallets | Implemented, not tested | Discovered through EIP-6963. No other wallet has been tested yet |
 | Perps | In progress | A practice screen with pretend money. It has no contracts |
 | Testing by people outside the project | In progress | |
-| WalletConnect, Token Creator, Bridge, more networks | Planned | See the [roadmap](ROADMAP.md) |
+| Token Creator | In progress | The contract is on testnet. The pages are not published yet |
+| WalletConnect, Bridge, more networks | Planned | See the [roadmap](ROADMAP.md) |
 | Mainnet | Not available | The tooling refuses it without an audit and a signed approval |
 
 ## Architecture
@@ -83,6 +84,7 @@ There is no Swapenta server. The site is a set of static files, and the wallet a
 | SwapentaRouter | [`0x504bDa0c9B24dFEd85a464D0832d2b78bc95B044`](https://testnet.qmsscan.io/address/0x504bDa0c9B24dFEd85a464D0832d2b78bc95B044) | Verified |
 | WQMS | [`0x9450eDe6d8b44133db530873928168421996fBCF`](https://testnet.qmsscan.io/address/0x9450eDe6d8b44133db530873928168421996fBCF) | Verified |
 | TestTokenKit | [`0xD79d548465882CB323d8916A9366aD5880968D72`](https://testnet.qmsscan.io/address/0xD79d548465882CB323d8916A9366aD5880968D72) | Verified |
+| SwapentaTokenCreator | [`0xF18800B99794e85d45959f1D33e5e0F220C0F74D`](https://testnet.qmsscan.io/address/0xF18800B99794e85d45959f1D33e5e0F220C0F74D) | Not yet |
 
 ### Outside test tokens
 

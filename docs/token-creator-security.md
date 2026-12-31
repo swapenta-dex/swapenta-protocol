@@ -1,6 +1,6 @@
 # Token Creator: tests and security
 
-**Not deployed. Not independently audited.** This is an internal, AI-assisted review of code that exists only in this repository. Date: 31 December 2026.
+**Deployed to QMS Testnet. Not independently audited.** This is an internal, AI-assisted review, made before deployment. Date: 31 December 2026.
 
 ## What was built
 

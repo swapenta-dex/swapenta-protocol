@@ -2,8 +2,8 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { deploy, verifyDeployment } from "../lib/deploy.mjs";
-import { createBundle, httpProvider, readJson } from "../scripts/project.mjs";
+import { deploy, deployCreator, verifyCreator, verifyDeployment } from "../lib/deploy.mjs";
+import { createBundle, creatorBundle, httpProvider, readJson } from "../scripts/project.mjs";
 
 const PORT = 18_545;
 const provider = httpProvider(`http://127.0.0.1:${PORT}`);
@@ -80,4 +80,28 @@ test("an interrupted deployment resumes without sending anything twice", async (
   const deployment = await run(local, { sent, onStep: stopAt(9) });
   assert.equal(await nonce(), start + 3);
   assert.equal(deployment.transactions.WQMS, sent.WQMS);
+});
+
+test("Token Creator: one transaction, never repeated, checked against this build, and never on mainnet", async () => {
+  const count = async () => Number(await provider.request({ method: "eth_getTransactionCount", params: [from, "latest"] }));
+  const bundle = await creatorBundle(local);
+  const start = await count();
+  const saved = {};
+  const onStep = ({ name, status, hash }) => status === "waiting" && (saved[name] = hash);
+  const first = await deployCreator({ provider, from, bundle, onStep, pollMs: 20 });
+  assert.equal(await count(), start + 1);
+  const again = await deployCreator({ provider, from, bundle, sent: saved, pollMs: 20 });
+  assert.deepEqual(again, first);
+  assert.equal(await count(), start + 1);
+
+  const other = (await deploy({ provider, from, testnet, bundle: await createBundle(local, treasury), pollMs: 20 })).contracts.WQMS;
+  const verify = (change) => verifyCreator({ provider, bundle, deployment: { ...first, ...change } });
+  assert.match((await verify({ contracts: { SwapentaTokenCreator: other } })).join(), /code differs/);
+  assert.match((await verify({ contracts: { SwapentaTokenCreator: from } })).join(), /no code/);
+  assert.match((await verify({ bytecodeHash: "0x00" })).join(), /another build/);
+
+  const before = await count();
+  await assert.rejects(deployCreator({ provider, from, bundle: { ...bundle, network: { ...local, environment: "mainnet" } } }), /test networks only/);
+  await assert.rejects(deployCreator({ provider, from, bundle: { ...bundle, network: { ...local, chainId: 19480 } } }), /Wrong network/);
+  assert.equal(await count(), before);
 });

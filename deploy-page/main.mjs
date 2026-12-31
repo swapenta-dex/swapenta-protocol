@@ -1,12 +1,13 @@
 import { formatEther, numberToHex } from "viem";
-import { deploy } from "../lib/deploy.mjs";
+import { deploy, deployCreator } from "../lib/deploy.mjs";
 
 const { bundle, testnet, approval } = JSON.parse(document.getElementById("data").textContent);
 const { network, treasury, bytecodeHash } = bundle;
 const $ = (id) => document.getElementById(id);
-const names = network.wrappedNative ? ["SwapentaFactory", "SwapentaRouter"] : ["SwapentaFactory", "WQMS", "SwapentaRouter"];
+const creator = bundle.kind === "creator";
+const names = creator ? ["SwapentaTokenCreator"] : network.wrappedNative ? ["SwapentaFactory", "SwapentaRouter"] : ["SwapentaFactory", "WQMS", "SwapentaRouter"];
 const labels = { waiting: "Waiting for the network", signing: "Confirm in wallet", done: "Deployed" };
-const storageKey = `swapenta-deploy:${network.chainId}:${bytecodeHash}:${treasury}`;
+const storageKey = `swapenta-deploy:${network.chainId}:${bytecodeHash}:${treasury ?? "creator"}`;
 
 let account;
 let state = load();
@@ -45,7 +46,11 @@ function showResult(deployment) {
 
 $("network").textContent = `${network.name} (chain ${network.chainId})`;
 $("deployer").textContent = network.deployer;
-$("treasury").textContent = treasury;
+if (creator) {
+  $("title").textContent = "Deploy Token Creator";
+  $("intro").textContent = "One transaction, confirmed in your wallet. It adds one new contract and changes nothing that is already deployed. This page never asks for a recovery phrase or private key.";
+  $("treasury").parentElement.remove();
+} else $("treasury").textContent = treasury;
 for (const name of names) {
   const item = document.createElement("li");
   item.id = `step-${name}`;
@@ -105,7 +110,7 @@ async function accessOnThisNetwork(provider) {
 }
 
 async function run(provider) {
-  const deployment = await deploy({
+  const deployment = await (creator ? deployCreator : deploy)({
     provider, from: account, bundle, testnet, approval, sent: state.sent,
     onStep: ({ name, status, hash, address }) => {
       if (status === "waiting") {
@@ -132,7 +137,7 @@ $("action").addEventListener("click", async () => {
     else {
       $("action").dataset.ready = "1";
       $("action").textContent = Object.keys(state.sent).length ? "Continue deployment" : "Deploy";
-      say("Connected. Check the treasury address above before you continue.");
+      say(creator ? "Connected. Nothing has been sent yet." : "Connected. Check the treasury address above before you continue.");
     }
   } catch (error) {
     if (error.failedContract) {
