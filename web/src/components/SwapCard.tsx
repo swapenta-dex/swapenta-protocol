@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { minusSlippage, plusSlippage, quoteExactIn, quoteExactOut } from "@repo/lib/amm.mjs";
 import { routerAbi } from "@/generated/abis";
-import { useBalances, usePools } from "@/lib/data";
+import { useBalances, usePools, useUnreachable } from "@/lib/data";
 import { amount, parseAmount, percent } from "@/lib/format";
 import { contracts, tokenAt, tokenBySymbol, tokens, type Token, faucetUrl, native } from "@/lib/network";
 import { useSlippage } from "@/lib/settings";
@@ -25,6 +25,7 @@ export function SwapCard() {
   const [accepted, setAccepted] = useState("");
   const [slippage] = useSlippage();
   const pools = usePools();
+  const unreachable = useUnreachable(pools);
   const balances = useBalances();
   const { connected, address } = useConnected();
   const tx = useTx();
@@ -46,7 +47,7 @@ export function SwapCard() {
   const tooFine = typedToken ? (text.split(".")[1]?.length ?? 0) > typedToken.decimals : false;
   const problem =
     !to ? "Choose a token"
-    : pools.isError && !pools.data ? "Cannot reach the network"
+    : unreachable ? "Cannot reach the network"
     : pools.isPending ? "Loading pools"
     : !typed ? (tooFine ? `${typedToken!.symbol} allows ${typedToken!.decimals} decimals` : "Enter an amount")
     : !quote ? "Not enough liquidity for this swap"

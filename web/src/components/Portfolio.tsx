@@ -7,6 +7,7 @@ import { useHistory, usePrices } from "@/lib/activity";
 import { amount, percent, units } from "@/lib/format";
 import { contracts, decimalsOf, explorer, native, tokenAt, tokens, unit } from "@/lib/network";
 import { useTx } from "@/lib/tx";
+import { PoolsWaiting } from "./LiveChain";
 import { TxPanel } from "./TxPanel";
 import { Coin } from "./TokenField";
 import { useConnected, WalletButton } from "./Wallet";
@@ -48,7 +49,7 @@ function Holdings() {
       </section>
       <section>
         <h2>Pool shares</h2>
-        {pools.isPending ? <p className="note">Loading pools</p> : !parts.length ? <p className="note">You have not added liquidity yet. <Link href="/liquidity">Add some</Link></p> : (
+        {!pools.data ? <PoolsWaiting pools={pools} /> : !parts.length ? <p className="note">You have not added liquidity yet. <Link href="/liquidity">Add some</Link></p> : (
           <ul className="rows">
             {parts.map(({ pool, a, b, value }) => {
               const [x, y] = [tokenAt(pool.token0)!, tokenAt(pool.token1)!];

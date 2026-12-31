@@ -18,6 +18,9 @@ The deployed contracts and their addresses did not change.
 
 - The Swap, Add and Remove buttons did nothing when the network was not answering. They now say that nothing was sent.
 - An outage after a transaction was sent ended its tracking. The app now keeps waiting and continues when the network returns.
+- Pools could stay on "Loading pools" when the network and its backup were both down. An error with a Try again button now appears, within about ten seconds at most.
+- During an outage, the Remove tab and the portfolio said that no liquidity had been added. They now say that it could not be loaded.
+- The page for a wrong address follows the Swapenta design.
 - The deadline is read after approvals, so waiting for an approval no longer uses it up.
 
 ### Changed

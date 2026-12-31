@@ -28,7 +28,7 @@ Pools price by the constant product formula. None of these contracts can be upgr
 | Service | Used for | If it stops |
 |---|---|---|
 | QMS Testnet RPC | Balances, pools, quotes, transactions, finality | Balances, pools and quotes come from QMSScan, and a notice says so. Transactions may fail. Nothing is shown as Final |
-| QMSScan as an RPC | The backup for reading | Data already loaded stays visible |
+| QMSScan as an RPC | The backup for reading | Nothing changes while the RPC works. If both stop, loaded data stays visible with a notice, and pages without data show an error |
 | QMSScan API | History and analytics | Those pages say so. Swaps continue |
 | CoinGecko, then Coinbase | Reference prices | "Unavailable" is shown. Swaps continue |
 | CoinGecko | Prices for the perps practice screen | Practice trading pauses |

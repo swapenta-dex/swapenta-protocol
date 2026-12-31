@@ -3,13 +3,13 @@ import Link from "next/link";
 import { usePools } from "@/lib/data";
 import { amount, percent } from "@/lib/format";
 import { explorer, tokenAt } from "@/lib/network";
+import { PoolsWaiting } from "./LiveChain";
 import { Coin } from "./TokenField";
 
 export function PoolList() {
-  const { data, isPending, isError, refetch } = usePools();
-  if (isError && !data) return <p className="note">The network did not answer. <button className="quiet" onClick={() => refetch()}>Try again</button></p>;
-  if (isPending) return <p className="note">Loading pools</p>;
-  const open = data.filter((p) => p.supply > 0n);
+  const pools = usePools();
+  if (!pools.data) return <PoolsWaiting pools={pools} />;
+  const open = pools.data.filter((p) => p.supply > 0n);
   if (!open.length) return <p className="note">No pools are open yet. <Link href="/liquidity">Create the first one</Link></p>;
   return (
     <ul className="pools">

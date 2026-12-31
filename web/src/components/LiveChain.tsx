@@ -1,5 +1,5 @@
 "use client";
-import { useBlocks } from "@/lib/data";
+import { useBackup, useBlocks, usePools, useUnreachable } from "@/lib/data";
 import { backups, chain } from "@/lib/network";
 
 /** The real chain, right now: which block has run, and which one is permanent. */
@@ -12,11 +12,27 @@ export function LiveChain() {
 
 /** Shown on every page while the network's own RPC does not answer. */
 export function NetworkNotice() {
-  const { isError } = useBlocks(15_000);
-  if (!isError) return null;
+  const blocks = useBlocks(15_000);
+  const down = useUnreachable(blocks) || blocks.isError;
+  const backup = useBackup(down && backups.length > 0);
+  if (!down) return null;
+  const reading = backup.data !== undefined && !backup.isError;
   return (
     <p className="notice" role="status">
-      {chain.name} is not answering. {backups.length > 0 && "Balances and prices come from its explorer for now. "}Transactions may fail, and finality cannot be confirmed until it returns.
+      {reading
+        ? `${chain.name} is not answering. Balances and prices come from its explorer for now. Transactions may fail, and finality cannot be confirmed until it returns.`
+        : `${chain.name}${backup.isError ? " and its backup are" : " is"} not answering. Check your connection. Figures already on the page may be out of date, and transactions cannot be sent. Your tokens are not affected.`}
     </p>
+  );
+}
+
+/** In place of pools that could not be read, so an outage never looks like an empty account. */
+export function PoolsWaiting({ pools }: { pools: ReturnType<typeof usePools> }) {
+  if (!useUnreachable(pools)) return <p className="note" role="status">Loading pools</p>;
+  return (
+    <div className="unreachable" role="alert">
+      <p><b>Pools could not be loaded.</b> The network did not answer. Your tokens and pool shares are not affected.</p>
+      <button className="button" onClick={() => pools.refetch()}>Try again</button>
+    </div>
   );
 }

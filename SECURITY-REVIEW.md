@@ -16,7 +16,7 @@ The web app received a limited check: slippage limits, token approvals, security
 | Check | Expected | Actual | Result | Date |
 |---|---|---|---|---|
 | Contract tests, with security and fuzz tests | 66 pass | 66 pass | PASS | 31 December 2026 |
-| Tests for the shared code and security scripts | 49 pass | 49 pass | PASS | 31 December 2026 |
+| Tests for the shared code and security scripts | 55 pass | 55 pass | PASS | 31 December 2026 |
 | Deeper fuzz run, 20,000 inputs per fuzz test | No failure | No failure | PASS | 29 December 2026 |
 | Invariants, 200,000 random actions for each of 5 rules | No failure | No failure | PASS | 29 December 2026 |
 | Slither | No unreviewed high or medium result | None. 22 results, with all 7 high and medium ones reviewed | PASS | 31 December 2026 |
@@ -40,6 +40,11 @@ The five rules are: a pool can always cover what it owes, the value of a pool sh
 | Remove 25% of liquidity | Shares fall by 25% | 25.00% | PASS |
 | Price services down on the perps page | Practice trading pauses | It paused | PASS |
 | Nine pages at four screen widths | No sideways scrolling | None | PASS |
+| Swap, add and remove while the network is down | A clear message, nothing sent | Message shown, nothing sent | PASS |
+| The network stops after each of the three is sent | The app waits, then shows Final when it returns | It waited, then Final. Each ran once | PASS |
+| The network and its backup are both down | An error within 15 seconds | 1.1 s when refused, 10.6 s when silent | PASS |
+
+The outages were simulated in the browser. They did not happen on the live network.
 
 ## Observations
 
@@ -60,10 +65,10 @@ Test tokens have no value, so no real funds are at risk on the current deploymen
 - No independent person has reviewed the contracts.
 - The treasury is a single wallet, not a multi-signature wallet. It can receive fees and name its successor. It cannot touch the pools.
 - The contracts cannot be changed. Fixes need a new version at new addresses.
-- The app depends on one public RPC and one explorer.
+- The app depends on one public RPC. The explorer is its only backup, for reading, and could be wrong or late.
 - The site's content security policy still allows inline scripts, which the framework uses.
 - Only the MetaMask app on iPhone has been used on the live network. Other wallets are untested.
-- Not tested: many users at once, long network outages, and a wide range of real phones.
+- Not tested: many users at once, real or long network outages, and a wide range of real phones.
 - The source of the five pool contracts is not verified on QMSScan yet. Their code was compared with this repository and matches.
 
 ## Before any mainnet launch

@@ -4,12 +4,13 @@ import { useState, type CSSProperties } from "react";
 import { formatUnits, parseEther, type Address } from "viem";
 import { minusSlippage } from "@repo/lib/amm.mjs";
 import { routerAbi } from "@/generated/abis";
-import { reservesOf, samePool, useBalances, usePools, type Pool } from "@/lib/data";
+import { reservesOf, samePool, useBalances, usePools, useUnreachable, type Pool } from "@/lib/data";
 import { amount, parseAmount, percent } from "@/lib/format";
 import { contracts, tokenAt, tokenBySymbol, tokens, type Token } from "@/lib/network";
 import { useSlippage } from "@/lib/settings";
 import { useTx } from "@/lib/tx";
 import { SlippageButton } from "./Slippage";
+import { PoolsWaiting } from "./LiveChain";
 import { TokenField } from "./TokenField";
 import { TxPanel } from "./TxPanel";
 import { useConnected, WalletButton } from "./Wallet";
@@ -22,6 +23,7 @@ export function LiquidityCard() {
   const [b, setB] = useState<Token | undefined>(() => tokenBySymbol(params.get("b")) ?? tokenBySymbol("tUSD") ?? tokens[1]);
   const [mode, setMode] = useState<"add" | "remove">(params.get("remove") === null ? "add" : "remove");
   const pools = usePools();
+  const unreachable = useUnreachable(pools);
   const pool = a && b && pools.data?.find((p) => samePool(p, a, b));
   const tx = useTx();
   return (
@@ -33,8 +35,9 @@ export function LiquidityCard() {
           <button aria-pressed={mode === "remove"} onClick={() => setMode("remove")}>Remove</button>
         </div>
         {mode === "add"
-          ? <Add key={`${a?.symbol}${b?.symbol}`} a={a} b={b} setA={setA} setB={setB} pool={pool || undefined} loading={pools.isPending} tx={tx} />
-          : <Remove pools={pools.data?.filter((p) => p.shares > 0n) ?? []} preferred={pool || undefined} tx={tx} />}
+          ? <Add key={`${a?.symbol}${b?.symbol}`} a={a} b={b} setA={setA} setB={setB} pool={pool || undefined} loading={!pools.data} unreachable={unreachable} tx={tx} />
+          : !pools.data ? <PoolsWaiting pools={pools} />
+          : <Remove pools={pools.data.filter((p) => p.shares > 0n)} preferred={pool || undefined} tx={tx} />}
       </section>
       {tx.state && <TxPanel state={tx.state} onClose={tx.reset} />}
     </div>
@@ -45,7 +48,7 @@ const shareAfter = (pool: Pool, added: bigint) => Number(((pool.shares + added) 
 
 type Tx = ReturnType<typeof useTx>;
 
-function Add({ a, b, setA, setB, pool, loading, tx }: { a?: Token; b?: Token; setA: (t: Token) => void; setB: (t: Token) => void; pool?: Pool; loading: boolean; tx: Tx }) {
+function Add({ a, b, setA, setB, pool, loading, unreachable, tx }: { a?: Token; b?: Token; setA: (t: Token) => void; setB: (t: Token) => void; pool?: Pool; loading: boolean; unreachable: boolean; tx: Tx }) {
   const [text, setText] = useState({ side: "a" as "a" | "b", a: "", b: "" });
   const [slippage] = useSlippage();
   const balances = useBalances();
@@ -66,7 +69,7 @@ function Add({ a, b, setA, setB, pool, loading, tx }: { a?: Token; b?: Token; se
     return value && token ? amount(value, token.decimals, 9).replaceAll(",", "").replace("<", "") : "";
   };
   const over = (t?: Token, v?: bigint | null) => connected && t && v && balances.data && v + (t.native ? GAS_RESERVE : 0n) > balances.data[t.symbol];
-  const problem = !a || !b ? "Choose two tokens" : loading ? "Loading pools" : !valueA || !valueB ? "Enter an amount"
+  const problem = !a || !b ? "Choose two tokens" : unreachable ? "Cannot reach the network" : loading ? "Loading pools" : !valueA || !valueB ? "Enter an amount"
     : over(a, valueA) ? `Not enough ${a.symbol}` : over(b, valueB) ? `Not enough ${b.symbol}` : null;
 
   async function add() {

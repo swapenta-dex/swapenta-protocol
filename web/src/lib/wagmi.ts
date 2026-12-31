@@ -7,7 +7,8 @@ export const config = createConfig({
   connectors: [injected()], // also discovers every installed browser wallet
   transports: {
     // Always in this order. A backup is asked only when the RPC fails, and only for calls that read.
-    [chain.id]: fallback([http(undefined, { timeout: 10_000 }), ...backups.map((url) => http(url, { timeout: 10_000, methods: { include: BACKUP_METHODS } }))], { retryCount: 2 }),
+    // Retries are few on purpose: they multiply, and a user should hear about an outage within seconds.
+    [chain.id]: fallback([http(undefined, { timeout: 8_000, retryCount: 1 }), ...backups.map((url) => http(url, { timeout: 8_000, retryCount: 1, methods: { include: BACKUP_METHODS } }))], { retryCount: 0 }),
   },
   pollingInterval: 4_000,
   ssr: true,

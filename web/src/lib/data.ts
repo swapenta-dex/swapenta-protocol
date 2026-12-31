@@ -1,5 +1,6 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { erc20Abi, zeroAddress, type Address } from "viem";
 import { useConnection, usePublicClient } from "wagmi";
 import { factoryAbi, kitAbi, pairAbi } from "@/generated/abis";
@@ -13,6 +14,18 @@ export type Pool = {
 
 const pairs = tokens.flatMap((a, i) => tokens.slice(i + 1).map((b) => [a, b] as const));
 const known = new Map<string, Address>(); // pair addresses never change once created
+
+/** True when there is nothing to show because nobody answered: after the first failure, or after ten silent seconds. */
+export function useUnreachable({ data, isError, failureCount }: { data: unknown; isError: boolean; failureCount: number }) {
+  const [slow, setSlow] = useState(false);
+  const empty = data === undefined;
+  useEffect(() => {
+    if (!empty) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 10_000);
+    return () => clearTimeout(timer);
+  }, [empty]);
+  return empty && (isError || failureCount > 0 || slow);
+}
 
 /** Pools between listed tokens only. Anyone can create a pool, so unlisted ones are never shown. */
 export function usePools() {
@@ -86,6 +99,12 @@ export function useBlocks(every = 4_000) {
       return { latest: latest.number, final: final.number, timestamp: latest.timestamp };
     },
   });
+}
+
+/** Asked only while the RPC is failing: does the backup still answer? */
+export function useBackup(enabled: boolean) {
+  const client = usePublicClient();
+  return useQuery({ queryKey: ["backup", chain.id], enabled, refetchInterval: 15_000, retry: false, queryFn: () => client!.getBlockNumber({ cacheTime: 0 }) });
 }
 
 export function useKit() {
