@@ -1,5 +1,5 @@
-import { BaseError, ContractFunctionRevertedError, InsufficientFundsError, UserRejectedRequestError } from "viem";
-import { native } from "./network";
+import { BaseError, ContractFunctionRevertedError, HttpRequestError, InsufficientFundsError, TimeoutError, UserRejectedRequestError } from "viem";
+import { chain, native } from "./network";
 
 const reasons: Record<string, string> = {
   InsufficientOutput: "The price moved past your slippage limit. Nothing was swapped. Try again, or raise the limit.",
@@ -13,6 +13,9 @@ const reasons: Record<string, string> = {
   AlreadySeeded: "The first pools are already open.",
 };
 
+/** The network could not be reached. Wallets report their own failures differently, so this is never one of those. */
+export const isOutage = (error: unknown) => error instanceof BaseError && Boolean(error.walk((e) => e instanceof HttpRequestError || e instanceof TimeoutError));
+
 export function explain(error: unknown): string {
   if (error instanceof BaseError) {
     if (error.walk((e) => e instanceof UserRejectedRequestError)) return "You declined the request in your wallet. Nothing was sent.";
@@ -23,6 +26,7 @@ export function explain(error: unknown): string {
       if (name && reasons[name]) return reasons[name];
       return `The contract refused this${name ? ` (${name})` : ""}. Nothing was changed.`;
     }
+    if (isOutage(error)) return `${chain.name} is not answering, so this was not sent to your wallet. Try again when it returns.`;
     return error.shortMessage;
   }
   return error instanceof Error ? error.message : "Something went wrong. Nothing was confirmed.";

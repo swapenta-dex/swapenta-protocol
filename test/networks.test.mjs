@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { appNetworks, approvalText, configProblems, deployProblems, toViemChain } from "../lib/networks.mjs";
-import { readJson } from "../scripts/project.mjs";
+import { appNetworks, approvalText, BACKUP_METHODS, configProblems, deployProblems, registryProblems, toViemChain } from "../lib/networks.mjs";
+import { listNetworks, loadNetwork, readJson } from "../scripts/project.mjs";
 
 const testnet = await readJson("config/networks/testnet.json");
 const mainnet = await readJson("config/networks/mainnet.json");
@@ -72,4 +72,35 @@ test("the app gets chains from config and only offers deployed networks", () => 
 
 test("a broken address in config is reported", () => {
   assert.match(configProblems({ ...testnet, externalContracts: { multicall3: "0x12" } }).join(), /multicall3/);
+});
+
+test("every file in the registry is found, and an unknown name is refused", async () => {
+  const networks = await listNetworks();
+  assert.deepEqual(Object.keys(networks), ["mainnet", "testnet"]);
+  assert.deepEqual(registryProblems(networks), []);
+  await assert.rejects(loadNetwork("goerli"), /mainnet or testnet/);
+  await assert.rejects(loadNetwork("toString"), /Say which network/);
+});
+
+test("a new network is offered from its files alone", () => {
+  const second = { ...testnet, name: "Second", chainId: 11_155_111, rpcUrl: "https://second.example.com", backupReadUrls: [] };
+  const deployed = { current: { contracts: { SwapentaRouter: treasury } } };
+  const offered = appNetworks({ testnet, second }, { testnet: deployed, second: deployed });
+  assert.deepEqual(offered.map((n) => [n.key, n.chain.id]), [["testnet", testnet.chainId], ["second", 11_155_111]]);
+  assert.deepEqual(appNetworks({ testnet, second }, { testnet: deployed }).map((n) => n.key), ["testnet"]);
+});
+
+test("two networks cannot share a chain ID", () => {
+  assert.match(registryProblems({ a: testnet, b: { ...testnet } }).join(), /same chainId/);
+});
+
+test("a network with real money cannot be filed as a testnet", async () => {
+  for (const chainId of [1, 56, 8453]) assert.match((await check({ network: { ...testnet, chainId } })).join(), /real money/);
+});
+
+test("a backup only reads, and must be a separate secure address", () => {
+  for (const method of ["eth_sendRawTransaction", "eth_estimateGas", "eth_getBlockByNumber"]) assert.equal(BACKUP_METHODS.includes(method), false, method);
+  assert.match(configProblems({ ...testnet, backupReadUrls: ["http://plain.example.com"] }).join(), /backupReadUrls/);
+  assert.match(configProblems({ ...testnet, backupReadUrls: [testnet.rpcUrl] }).join(), /backupReadUrls/);
+  assert.match(configProblems({ ...readyMainnet, backupReadUrls: testnet.backupReadUrls }, testnet).join(), /backupReadUrls points to a testnet/);
 });

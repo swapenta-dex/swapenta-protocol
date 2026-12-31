@@ -76,11 +76,11 @@ export function useBalances() {
   });
 }
 
-export function useBlocks() {
+export function useBlocks(every = 4_000) {
   const client = usePublicClient();
   return useQuery({
     queryKey: ["blocks", chain.id],
-    refetchInterval: 4_000,
+    refetchInterval: every,
     queryFn: async () => {
       const [latest, final] = await Promise.all([client!.getBlock(), client!.getBlock({ blockTag: "finalized" })]);
       return { latest: latest.number, final: final.number, timestamp: latest.timestamp };

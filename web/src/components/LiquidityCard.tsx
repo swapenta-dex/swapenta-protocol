@@ -8,7 +8,7 @@ import { reservesOf, samePool, useBalances, usePools, type Pool } from "@/lib/da
 import { amount, parseAmount, percent } from "@/lib/format";
 import { contracts, tokenAt, tokenBySymbol, tokens, type Token } from "@/lib/network";
 import { useSlippage } from "@/lib/settings";
-import { deadline, useTx } from "@/lib/tx";
+import { useTx } from "@/lib/tx";
 import { SlippageButton } from "./Slippage";
 import { TokenField } from "./TokenField";
 import { TxPanel } from "./TxPanel";
@@ -71,16 +71,14 @@ function Add({ a, b, setA, setB, pool, loading, tx }: { a?: Token; b?: Token; se
 
   async function add() {
     if (!a || !b || !valueA || !valueB || !address) return;
-    const until = await deadline().catch(() => null);
-    if (!until) return;
     const min = (v: bigint) => (open ? minusSlippage(v, slippage) : v);
     const ok = await tx.execute({
       title: `Add ${amount(valueA, a.decimals)} ${a.symbol} and ${amount(valueB, b.decimals)} ${b.symbol}`,
       approvals: ([[a, valueA], [b, valueB]] as const).filter(([t]) => !t.native).map(([t, v]) => ({ token: t.address, symbol: t.symbol, spender: contracts.SwapentaRouter, amount: v })),
-      call: {
+      call: (until) => ({
         to: contracts.SwapentaRouter, abi: routerAbi, functionName: "addLiquidity", value: a.native ? valueA : b.native ? valueB : 0n,
         args: [a.address, b.address, valueA, valueB, min(valueA), min(valueB), address, until],
-      },
+      }),
     });
     if (ok) setText({ side: "a", a: "", b: "" });
   }
@@ -125,15 +123,14 @@ function Remove({ pools, preferred, tx }: { pools: Pool[]; preferred?: Pool; tx:
   const [out0, out1] = [(shares * pool.reserve0) / pool.supply, (shares * pool.reserve1) / pool.supply];
 
   async function remove() {
-    const until = await deadline().catch(() => null);
-    if (!until || !address) return;
+    if (!address) return;
     await tx.execute({
       title: `Remove ${share}% of your ${t0.symbol} and ${t1.symbol}`,
       approvals: [{ token: pool.address, symbol: "pool share", spender: contracts.SwapentaRouter, amount: shares }],
-      call: {
+      call: (until) => ({
         to: contracts.SwapentaRouter, abi: routerAbi, functionName: "removeLiquidity",
         args: [t0.address, t1.address, shares, minusSlippage(out0, slippage), minusSlippage(out1, slippage), address, until, Boolean(t0.native || t1.native)],
-      },
+      }),
     });
   }
   return (

@@ -2,6 +2,28 @@
 
 Only changes that were made and checked are listed. Plans are in the [roadmap](ROADMAP.md).
 
+## Unreleased
+
+The deployed contracts and their addresses did not change.
+
+### Added
+
+- Network registry: each network is described by its own files, and the app and tools read them all. QMS Testnet is still the only supported network.
+- Backup for reading. When the network's RPC does not answer, balances, pools and quotes come from the QMSScan explorer, and every page says so. Finality is never taken from the backup.
+- Checks that refuse two networks with the same chain ID, and a real-money network filed as a testnet.
+
+### Fixed
+
+- A pasted amount such as `1,000` is now read as one thousand. A lone comma, as in `0,5`, is still a decimal mark.
+
+- The Swap, Add and Remove buttons did nothing when the network was not answering. They now say that nothing was sent.
+- An outage after a transaction was sent ended its tracking. The app now keeps waiting and continues when the network returns.
+- The deadline is read after approvals, so waiting for an approval no longer uses it up.
+
+### Changed
+
+- GitHub Actions updated to checkout 7.0.1, setup-node 7.2.0 and setup-python 7.1.0, pinned to exact commits.
+
 ## Version 6, 31 December 2026
 
 The deployed contracts and their addresses did not change.
@@ -28,7 +50,7 @@ The deployed contracts and their addresses did not change.
 
 ### Known issue
 
-- Pasting an amount with a thousands comma, such as `1,000`, is read as `1.000`. The amount shown is the amount used, so check it before signing.
+- Pasting an amount with a thousands comma, such as `1,000`, is read as `1.000`. The amount shown is the amount used, so check it before signing. Fixed after this version.
 
 ## 29 December 2026
 

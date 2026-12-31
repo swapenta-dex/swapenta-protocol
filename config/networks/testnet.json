@@ -10,6 +10,7 @@
   },
   "rpcUrl": "https://rpc.testnet.qms.finance",
   "webSocketUrl": "wss://rpc.testnet.qms.finance",
+  "backupReadUrls": ["https://testnet.qmsscan.io/api/eth-rpc"],
   "explorerUrl": "https://testnet.qmsscan.io",
   "verifierUrl": "https://testnet.qmsscan.io/api",
   "faucetUrl": "https://faucet.testnet.qms.finance",

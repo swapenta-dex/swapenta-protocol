@@ -38,9 +38,9 @@ Dates move if an audit, an oracle or a network reset requires it.
 
 These follow in this order. They have no dates, and none may delay the plan above.
 
-### 1. Network registry — Planned
+### 1. Network registry — Implemented, Tested
 
-Settings for each network in one place, with a backup RPC. It prepares the app for more than one network.
+Settings for each network in one place, with a backup for reading. The app is still built for one network at a time, and QMS Testnet is the only one supported.
 
 ### 2. Wider EVM wallet support — Planned
 

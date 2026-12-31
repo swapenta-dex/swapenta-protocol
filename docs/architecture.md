@@ -27,7 +27,8 @@ Pools price by the constant product formula. None of these contracts can be upgr
 
 | Service | Used for | If it stops |
 |---|---|---|
-| QMS Testnet RPC | Balances, pools, quotes, transactions, finality | Swaps stop. Quotes already loaded stay visible |
+| QMS Testnet RPC | Balances, pools, quotes, transactions, finality | Balances, pools and quotes come from QMSScan, and a notice says so. Transactions may fail. Nothing is shown as Final |
+| QMSScan as an RPC | The backup for reading | Data already loaded stays visible |
 | QMSScan API | History and analytics | Those pages say so. Swaps continue |
 | CoinGecko, then Coinbase | Reference prices | "Unavailable" is shown. Swaps continue |
 | CoinGecko | Prices for the perps practice screen | Practice trading pauses |
@@ -37,4 +38,17 @@ The browser is told by a content security policy to contact only these addresses
 
 ## Configuration
 
-Each network has its own file in `config/networks/`, token list in `config/tokens/` and addresses in `deployments/`. The app is built for one network at a time. Mainnet is switched off, and the deployment tooling refuses it until there is a published audit, matching code and a signed approval from the owner.
+Each network has its own file in `config/networks/`, token list in `config/tokens/` and addresses in `deployments/`. `npm run build` gathers them into `web/src/generated/networks.json`, which is the only place the app reads them from. The app is built for one network at a time. Mainnet is switched off, and the deployment tooling refuses it until there is a published audit, matching code and a signed approval from the owner.
+
+### Adding a network
+
+1. Confirm the chain ID, RPC, explorer and shared contracts in the network's official documentation.
+2. Add `config/networks/<name>.json` with `enabled` set to `false`, then run `npm run check -- <name>`.
+3. Deploy, record the addresses in `deployments/<name>.json`, and add `config/tokens/<name>.json`.
+4. Set `enabled` to `true`, build with `NEXT_PUBLIC_NETWORK=<name>`, and test the whole app there.
+
+No app code changes. A network without recorded contracts is never offered. A chain where coins have a price must be marked `mainnet`, which keeps every mainnet lock in force.
+
+### The backup
+
+`backupReadUrls` lists addresses that answer when the RPC does not. They are asked only after the RPC fails, and only for the calls in `BACKUP_METHODS`. They never estimate, send, or decide finality. The backup is run by the explorer, so it could be wrong or late: the wallet still sends through its own RPC, and the router enforces the user's minimum.

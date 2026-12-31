@@ -6,7 +6,7 @@ import { useBalances, usePools } from "@/lib/data";
 import { amount, parseAmount, percent } from "@/lib/format";
 import { contracts, tokenAt, tokenBySymbol, tokens, type Token, faucetUrl, native } from "@/lib/network";
 import { useSlippage } from "@/lib/settings";
-import { deadline, useTx } from "@/lib/tx";
+import { useTx } from "@/lib/tx";
 import { formatUnits, parseEther, type Address } from "viem";
 import { InfoRow } from "./Info";
 import { SlippageButton } from "./Slippage";
@@ -57,18 +57,16 @@ export function SwapCard() {
 
   async function swap() {
     if (!quote || !to || !limit || !address) return;
-    const until = await deadline().catch(() => null);
-    if (!until) return;
     const value = from.native ? spend! : 0n;
     const ok = await tx.execute({
       title: `Swap ${amount(quote.amountIn, from.decimals)} ${from.symbol} for ${amount(quote.amountOut, to.decimals)} ${to.symbol}`,
       approvals: from.native ? [] : [{ token: from.address, symbol: from.symbol, spender: contracts.SwapentaRouter, amount: spend! }],
-      call: {
+      call: (until) => ({
         to: contracts.SwapentaRouter, abi: routerAbi, value,
         ...(exact === "in"
           ? { functionName: "swapExactInput", args: [quote.amountIn, limit, quote.path, address, until, Boolean(to.native)] }
           : { functionName: "swapExactOutput", args: [quote.amountOut, limit, quote.path, address, until, Boolean(to.native)] }),
-      },
+      }),
     });
     if (ok) setText("");
   }

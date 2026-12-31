@@ -31,7 +31,7 @@ test("a new or repeated Slither result is not accepted", () => {
   assert.equal(unreviewed([result("Medium", "new")], reviewed).length, 1);
 });
 test("amounts typed with Arabic or Persian digits are read correctly", () => {
-  for (const [typed, plain] of [["100", "100"], ["١٠٠", "100"], ["۱۰۰", "100"], ["١٠٠٫٥", "100.5"], ["0,5", "0.5"]]) assert.equal(plainDigits(typed), plain);
+  for (const [typed, plain] of [["100", "100"], ["١٠٠", "100"], ["۱۰۰", "100"], ["١٠٠٫٥", "100.5"], ["0,5", "0.5"], ["1,000", "1000"], ["1,234,567.5", "1234567.5"], ["1,5", "1.5"], ["0,500", "0.500"]]) assert.equal(plainDigits(typed), plain);
   assert.equal(parseAmount(plainDigits("١٠٠٫٥"), 6), 100_500_000n);
   assert.equal(parseAmount("0.1234567", 6), null);
 });

@@ -44,6 +44,14 @@ export async function checkNetwork(config, url = config.rpcUrl, now = Date.now()
     const gas = Number(latest.gasLimit);
     return [gas >= MIN_GAS_LIMIT, `${gas}`];
   });
+  for (const backup of config.backupReadUrls ?? []) {
+    await check(`backup ${new URL(backup).host}`, async () => {
+      const ask = (method, params = []) => httpProvider(backup).request({ method, params });
+      const [id, number] = [Number(await ask("eth_chainId")), Number(await ask("eth_blockNumber"))];
+      const behind = Number(latest?.number ?? 0) - number;
+      return [id === config.chainId && behind <= MAX_FINALITY_LAG, `chain ${id}, ${Math.max(0, behind)} blocks behind`];
+    });
+  }
   for (const [name, address] of Object.entries(config.externalContracts)) {
     await check(`code at ${name}`, async () => {
       const code = await rpc("eth_getCode", [address, "latest"]);

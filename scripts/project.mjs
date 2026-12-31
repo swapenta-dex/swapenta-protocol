@@ -1,14 +1,21 @@
 // File access for the scripts: network files, build output and deployment records.
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import { concat, keccak256 } from "viem";
 
 const root = new URL("../", import.meta.url);
 export const readJson = async (path) => JSON.parse(await readFile(new URL(path, root), "utf8"));
 export const writeJson = (path, value) => writeFile(new URL(path, root), JSON.stringify(value, null, 2) + "\n");
 
+/** Every network in the registry: one file each in config/networks. */
+export async function listNetworks() {
+  const names = (await readdir(new URL("config/networks/", root))).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
+  return Object.fromEntries(await Promise.all(names.map(async (name) => [name, await readJson(`config/networks/${name}.json`)])));
+}
+
 export async function loadNetwork(name) {
-  if (!["testnet", "mainnet"].includes(name)) throw new Error("Say which network: testnet or mainnet");
-  return { network: await readJson(`config/networks/${name}.json`), testnet: await readJson("config/networks/testnet.json") };
+  const networks = await listNetworks();
+  if (!Object.hasOwn(networks, name)) throw new Error(`Say which network: ${Object.keys(networks).join(" or ")}`);
+  return { network: networks[name], testnet: networks.testnet };
 }
 
 /** Everything needed to deploy, taken from the current Foundry build. */

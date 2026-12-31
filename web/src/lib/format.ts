@@ -13,8 +13,11 @@ export function amount(value: bigint, decimals: number, significant = 6): string
 }
 
 /** Phones set to Arabic or Persian type ١٠٠ or ۱۰۰ for 100, with ٫ or ، as the decimal mark. */
-export const plainDigits = (text: string) =>
-  text.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[٫،,]/g, ".").replace(/[٬\s\u200e\u200f]/g, "");
+export const plainDigits = (typed: string) => {
+  const text = typed.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[٬\s\u200e\u200f]/g, "");
+  // A pasted 1,000 or 1,234,567.5 has thousands commas. A lone comma is a decimal mark, as in 0,5.
+  return (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(text) ? text.replaceAll(",", "") : text).replace(/[٫،,]/g, ".");
+};
 
 /** Null when the text is not a plain positive amount the token can represent. */
 export function parseAmount(text: string, decimals: number): bigint | null {

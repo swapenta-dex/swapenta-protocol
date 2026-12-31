@@ -10,6 +10,7 @@
   },
   "rpcUrl": null,
   "webSocketUrl": null,
+  "backupReadUrls": [],
   "explorerUrl": null,
   "verifierUrl": null,
   "faucetUrl": null,

@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
-import { encodeFunctionData, erc20Abi, numberToHex, type Abi, type Address, type Hex } from "viem";
+import { encodeFunctionData, erc20Abi, numberToHex, type Abi, type Address, type Hex, type TransactionReceipt } from "viem";
 import { getConnection, getConnectorClient, getPublicClient, switchChain } from "wagmi/actions";
 import { config } from "./wagmi";
 import { chain } from "./network";
-import { explain } from "./errors";
+import { explain, isOutage } from "./errors";
 import { useRefresh } from "./data";
 import { remember } from "./recent";
 import { settings } from "./settings";
@@ -23,9 +23,9 @@ export type TxState = {
 };
 type Approval = { token: Address; symbol: string; spender: Address; amount: bigint };
 type Call = { to: Address; abi: Abi | readonly unknown[]; functionName: string; args: readonly unknown[]; value?: bigint };
-type Request = { title: string; approvals?: Approval[]; call: Call | { to: Address; data: Hex } };
+type Request = { title: string; approvals?: Approval[]; call: Call | ((deadline: bigint) => Call) | { to: Address; data: Hex } };
 
-export async function deadline(): Promise<bigint> {
+async function deadline(): Promise<bigint> {
   const block = await getPublicClient(config)!.getBlock(); // chain time, since a phone's clock can be wrong
   return block.timestamp + BigInt(settings.deadline() * 60);
 }
@@ -50,8 +50,20 @@ async function send(tx: { to: Address; data: Hex; value?: bigint }): Promise<Hex
   }
 }
 
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Waits for the result. The transaction is already out, so an outage must not end the wait. */
 async function confirm(hash: Hex) {
-  const receipt = await getPublicClient(config)!.waitForTransactionReceipt({ hash, timeout: 10 * 60_000 });
+  const until = Date.now() + 10 * 60_000;
+  let receipt: TransactionReceipt | undefined;
+  while (!receipt) {
+    try {
+      receipt = await getPublicClient(config)!.waitForTransactionReceipt({ hash, timeout: Math.max(1_000, until - Date.now()) });
+    } catch (error) {
+      if (!isOutage(error) || Date.now() >= until) throw error;
+      await pause(3_000);
+    }
+  }
   if (receipt.status !== "success") throw new Error("The network rejected this transaction. Your tokens were not moved.");
   return receipt;
 }
@@ -85,9 +97,10 @@ export function useTx() {
         let tx: { to: Address; data: Hex; value?: bigint };
         if ("data" in call) tx = call;
         else {
+          const made = typeof call === "function" ? call(await deadline()) : call; // read last, so time spent on approvals does not use it up
           // A dry run first, so a transaction that would fail is explained here and never reaches the wallet.
-          await reader.simulateContract({ account: account.address, address: call.to, ...call } as never);
-          tx = { to: call.to, value: call.value, data: encodeFunctionData(call as never) };
+          await reader.simulateContract({ account: account.address, address: made.to, ...made } as never);
+          tx = { to: made.to, value: made.value, data: encodeFunctionData(made as never) };
         }
         hash = await send(tx);
         remember({ hash, title, user: account.address });
@@ -96,17 +109,17 @@ export function useTx() {
         const receipt = await confirm(hash);
         show({ done: 4, message: "Executed. Waiting for the network to make it permanent.", busy: false });
         refresh();
-        for (let i = 0; i < 150 && run.current === id; i++) {
+        for (let i = 0; i < 600 && run.current === id; i++) {
           const final = await reader.getBlock({ blockTag: "finalized" }).catch(() => null);
           if (final && final.number >= receipt.blockNumber) {
             show({ done: 5, message: "Final. This can no longer be reversed." });
             break;
           }
-          await new Promise((r) => setTimeout(r, 3_000));
+          await pause(3_000);
         }
         return true;
       } catch (error) {
-        const timedOut = (error as Error)?.name === "WaitForTransactionReceiptTimeoutError";
+        const timedOut = (error as Error)?.name === "WaitForTransactionReceiptTimeoutError" || (hash && isOutage(error));
         show({ busy: false, error: timedOut ? "Still waiting for the network. Check the explorer before you try again." : explain(error) });
         return false;
       }

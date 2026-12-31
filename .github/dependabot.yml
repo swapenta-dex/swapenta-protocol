@@ -5,6 +5,10 @@ updates:
     directories: ["/", "/contracts"]
     schedule: { interval: weekly }
     open-pull-requests-limit: 3
+    # Major versions are planned by hand. Security fixes are still proposed.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule: { interval: monthly }

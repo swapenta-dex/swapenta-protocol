@@ -26,6 +26,7 @@ A decentralized exchange on QMS Testnet that follows each trade until the networ
 | Slippage limit, price impact and fee preview | Implemented, Tested | 10% impact or more needs an extra confirmation |
 | Pools, adding and removing liquidity, LP tokens | Implemented, Tested | |
 | Treasury fee collection | Implemented, Tested | The destination is fixed by the contract |
+| Backup reading when the RPC stops | Implemented, Tested | Balances, pools and quotes only. Never finality |
 | Finality tracking | Implemented, Tested | Uses the network's `finalized` block |
 | Portfolio, transaction history, analytics | Implemented, Tested | History depends on the QMSScan API |
 | Market prices beside pool prices | Implemented, Tested | For reference only, from CoinGecko or Coinbase. Swaps use pool prices |
@@ -68,6 +69,7 @@ There is no Swapenta server. The site is a set of static files, and the wallet a
 | Chain ID | 19480 |
 | Currency | QMS |
 | RPC | https://rpc.testnet.qms.finance |
+| Backup, reading only | https://testnet.qmsscan.io/api/eth-rpc |
 | Explorer | https://testnet.qmsscan.io |
 | Faucet | https://faucet.testnet.qms.finance |
 

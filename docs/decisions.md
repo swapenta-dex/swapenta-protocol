@@ -48,3 +48,7 @@
 - **Token pictures** were supplied by the owner. The marks belong to their owners and do not imply a partnership. Names keep the `t` and the word Test.
 - **Every push is checked for secrets, vulnerable dependencies and new Slither results.** The live contracts are compared with this code as well.
 - **`ws` is held at 8.23.4** because the version Viem asks for has published weaknesses. The website does not include that library.
+
+## 31 December 2026: a backup that only reads
+
+QMS has one official RPC. The QMSScan explorer also answers RPC calls, and its results matched the RPC for pools, balances, code and receipts. It does not answer `finalized` or gas estimates, so it is used for reading only, after the RPC fails. We chose this over a second provider because none is documented by QMS. The cost: during an outage the figures depend on the explorer, and the app says so.
