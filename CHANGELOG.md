@@ -15,6 +15,8 @@ The deployed contracts and their addresses did not change.
 - Wallet pictures in the connect window. Names are shortened, and pictures are never loaded from the internet.
 - Checks that refuse two networks with the same chain ID, and a real-money network filed as a testnet.
 
+- Token Creator contract with its tests. It is not deployed and the app does not use it.
+
 ### Fixed
 
 - A pasted amount such as `1,000` is now read as one thousand. A lone comma, as in `0,5`, is still a decimal mark.

@@ -16,7 +16,7 @@ The web app received a limited check: slippage limits, token approvals, security
 | Check | Expected | Actual | Result | Date |
 |---|---|---|---|---|
 | Contract tests, with security and fuzz tests | 66 pass | 66 pass | PASS | 31 December 2026 |
-| Tests for the shared code and security scripts | 60 pass | 60 pass | PASS | 31 December 2026 |
+| Tests for the shared code and security scripts | 64 pass | 64 pass | PASS | 31 December 2026 |
 | Deeper fuzz run, 20,000 inputs per fuzz test | No failure | No failure | PASS | 29 December 2026 |
 | Invariants, 200,000 random actions for each of 5 rules | No failure | No failure | PASS | 29 December 2026 |
 | Slither | No unreviewed high or medium result | None. 22 results, with all 7 high and medium ones reviewed | PASS | 31 December 2026 |
@@ -24,7 +24,9 @@ The web app received a limited check: slippage limits, token approvals, security
 | Secrets in the files and the history | None | None | PASS | 31 December 2026 |
 | Known vulnerable packages | None | None, after one package was updated | PASS | 31 December 2026 |
 
-62 of the 66 contract tests are in this repository. The other four were written for this review and are being kept private for now. Slither's one high result is a pattern used on purpose; the reasons are in [phase-2.md](docs/phase-2.md).
+Those 66 tests cover the live contracts. The repository also holds 32 tests for Token Creator, which is not deployed and has [its own page](docs/token-creator-security.md).
+
+62 of the 66 tests are in this repository. The other four were written for this review and are being kept private for now. Slither's one high result is a pattern used on purpose; the reasons are in [phase-2.md](docs/phase-2.md).
 
 The five rules are: a pool can always cover what it owes, the value of a pool share does not fall through trading, the router keeps no funds, the treasury receives exactly its fixed share, and a pool never empties completely.
 

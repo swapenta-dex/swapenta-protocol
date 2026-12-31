@@ -50,9 +50,9 @@ Settings for each network in one place, with a backup for reading. The app is st
 - Discovery of installed wallets uses EIP-6963. Only the MetaMask app on iPhone has been tested.
 - A compatibility report will name the device, date and result for each wallet. A wallet is listed as supported only after a real test.
 
-### 3. Token Creator — Planned
+### 3. Token Creator — In Progress
 
-The [design](docs/token-creator.md) is written and waits for approval. No contract exists.
+The [design](docs/token-creator.md) is approved. The contract is written and tested locally. It is not deployed, and the app does not offer it.
 
 - Anyone could create an experimental ERC-20 token on QMS Testnet, then open a pool for it.
 - Proposed rules: fixed supply, no owner, no later minting, no transfer tax and no pause.

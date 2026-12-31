@@ -1,6 +1,6 @@
 # Token Creator: design
 
-**Status: Planned. No contract has been written or deployed.** This is a proposal for the owner to approve, change or reject. Date: 31 December 2026.
+**Status: In Progress.** The owner approved this design and its six recommendations on 31 December 2026. The contract is written and tested on a local computer. **It is not deployed**, and the app does not use it yet. Results are in [token-creator-security.md](token-creator-security.md).
 
 ## Summary
 
@@ -160,7 +160,7 @@ Created tokens have no logo. The app draws a circle with the first letter, and a
 
 The app reads its tokens from a fixed list when it is built. Imported tokens would be added to that list on the user's device. Pools, quotes, balances, portfolio and history all use the list, so each needs testing again. This is the largest part of the work.
 
-Created tokens would have pools against tUSD or QMS only, so that routes stay short and predictable.
+Created tokens would have pools against tUSD or QMS only, so that routes stay short and predictable. This is a rule of our app. The live factory accepts any pair, and it cannot be changed.
 
 ## Requirements
 
@@ -175,8 +175,8 @@ Simulated on QMS Testnet on 31 December 2026, at the gas price of that moment. T
 
 | Action | Paid by | Gas | Test QMS |
 |---|---|---|---|
-| Deploy the creator contract | Owner, once | About 1.5 to 2.5 million, a guess until it is written | About 0.0002 to 0.0003 |
-| Create a token | User | 557,900 measured with our existing test token. About 700,000 expected with checks and records | About 0.0001 |
+| Deploy the creator contract | Owner, once | 1,058,540 estimated | About 0.0001 |
+| Create a token | User | 585,227 estimated for a first token | About 0.0001 |
 | Open its pool | Creator, once per pool | 1,752,548 measured, before adding liquidity | About 0.0002 |
 | Website, code and checks | Nobody | | Free on the current plans |
 
@@ -190,9 +190,9 @@ An independent audit is a real cost and would be needed before any mainnet versi
 - We expect QMSScan to recognise the source of each token after the first one is verified. This has not been tested.
 - A mainnet version would also need legal advice, because helping the public issue tokens can be regulated.
 
-## Decisions for the owner
+## Decisions, approved on 31 December 2026
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
 | 1 | Fee for creating a token | None |
 | 2 | Which tokens can be imported | Only those made by this contract |
