@@ -2,6 +2,7 @@
 import { useCallback, useRef, useState } from "react";
 import { encodeFunctionData, erc20Abi, numberToHex, type Abi, type Address, type Hex, type TransactionReceipt } from "viem";
 import { getConnection, getConnectorClient, getPublicClient, switchChain } from "wagmi/actions";
+import { finality } from "@repo/lib/finality.mjs";
 import { config } from "./wagmi";
 import { chain } from "./network";
 import { explain, isOutage } from "./errors";
@@ -106,15 +107,23 @@ export function useTx() {
         remember({ hash, title, user: account.address });
         show({ done: 3, hash, message: "Waiting for the next block" });
 
-        const receipt = await confirm(hash);
+        let receipt = await confirm(hash);
         show({ done: 4, message: "Executed. Waiting for the network to make it permanent.", busy: false });
         onExecuted?.(receipt);
         refresh();
         for (let i = 0; i < 600 && run.current === id; i++) {
-          const final = await reader.getBlock({ blockTag: "finalized" }).catch(() => null);
-          if (final && final.number >= receipt.blockNumber) {
+          // Both answers come only from the network's own RPC. The backup is never asked for blocks.
+          const last = await reader.getBlock({ blockTag: "finalized" }).catch(() => null);
+          const block = last && last.number >= receipt.blockNumber ? await reader.getBlock({ blockNumber: receipt.blockNumber }).catch(() => null) : null;
+          const state = finality(receipt, last?.number, block);
+          if (state === "final") {
             show({ done: 5, message: "Final. This can no longer be reversed." });
             break;
+          }
+          if (state === "moved") {
+            show({ done: 3, message: "The network replaced the block. Waiting for your transaction to run again." });
+            receipt = await confirm(hash);
+            show({ done: 4, message: "Executed. Waiting for the network to make it permanent." });
           }
           await pause(3_000);
         }

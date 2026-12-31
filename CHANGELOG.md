@@ -29,11 +29,12 @@ The deployed contracts and their addresses did not change.
 - Pool prices were rounded to two decimals, so 1.0033 appeared as 1.
 - Opening a window no longer outlines its Close button.
 - The page for a wrong address follows the Swapenta design.
+- Final compared block numbers only. The app now also checks that the finalized block is the one that holds the transaction, and starts waiting again if the network replaced it.
 - The deadline is read after approvals, so waiting for an approval no longer uses it up.
 
 ### Changed
 
-- The app opens new pools only when one side is tUSD or QMS. All five existing pools already follow this.
+- The app opens new pools only when one side is tUSD or QMS. This applies to every token, not only to created ones. All five existing pools already follow it, and swaps between other tokens still work through tUSD.
 - GitHub Actions updated to checkout 7.0.1, setup-node 7.2.0 and setup-python 7.1.0, pinned to exact commits.
 
 ## Version 6, 31 December 2026

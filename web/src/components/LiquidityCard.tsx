@@ -85,11 +85,11 @@ function Add({ a, b, setA, setB, pool, loading, unreachable, tx }: { a?: Token; 
     return value && token ? amount(value, token.decimals, 9).replaceAll(",", "").replace("<", "") : "";
   };
   const over = (t?: Token, v?: bigint | null) => connected && t && v && balances.data && v + (t.native ? GAS_RESERVE : 0n) > (balances.data[idOf(t)] ?? 0n);
-  const problem = !a || !b ? "Choose two tokens" : unreachable ? "Cannot reach the network" : loading ? "Loading pools" : !pool && !allowed(a, b) ? "New pools need tUSD or QMS" : !valueA || !valueB ? "Enter an amount"
+  const problem = !a || !b ? "Choose two tokens" : unreachable ? "Cannot reach the network" : loading ? "Loading pools" : !open && !allowed(a, b) ? "New pools need tUSD or QMS" : !valueA || !valueB ? "Enter an amount"
     : over(a, valueA) ? `Not enough ${a.symbol}` : over(b, valueB) ? `Not enough ${b.symbol}` : null;
 
   async function add() {
-    if (!a || !b || !valueA || !valueB || !address || (!pool && !allowed(a, b))) return;
+    if (!a || !b || !valueA || !valueB || !address || (!open && !allowed(a, b))) return;
     const min = (v: bigint) => (open ? minusSlippage(v, slippage) : v);
     const ok = await tx.execute({
       title: `Add ${amount(valueA, a.decimals)} ${a.symbol} and ${amount(valueB, b.decimals)} ${b.symbol}`,

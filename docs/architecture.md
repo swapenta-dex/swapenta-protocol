@@ -21,7 +21,9 @@ Pools price by the constant product formula. None of these contracts can be upgr
 3. If needed, the wallet approves the exact amount, not an unlimited one.
 4. The app simulates the transaction. One that would fail never reaches the wallet.
 5. The wallet signs and sends it. The router reverts if the result is below the user's limit or the deadline has passed.
-6. The app shows Executed when the block is mined, and Final only when the network's `finalized` block has reached it.
+6. The app shows Executed when the block is mined. It shows Final only when the network's `finalized` block has reached that height and the block there is still the one with the transaction. Both answers come from the network's own RPC, never from the backup.
+
+The history list on the portfolio page uses the explorer's block numbers with the network's finalized height. It can be wrong for a moment if the explorer has not noticed a replaced block.
 
 ## Outside services
 

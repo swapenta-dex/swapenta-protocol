@@ -71,7 +71,9 @@ export function CreateToken() {
           <h1>Before you create it</h1>
           <dl className="facts-list">
             <div><dt>Name</dt><dd>{name}</dd></div><div><dt>Symbol</dt><dd>{symbol}</dd></div>
-            <div><dt>Supply</dt><dd>{grouped(supply)}</dd></div><div><dt>Swapenta fee</dt><dd>None</dd></div>
+            <div><dt>Supply</dt><dd>{grouped(supply)}</dd></div><div><dt>Swapenta fee for creating</dt><dd>None</dd></div>
+            <div><dt>Network fee</dt><dd>Shown in your wallet, in test {native.symbol}</dd></div>
+            <div><dt>Later swaps in its pools</dt><dd>0.30%, as in every pool</dd></div>
           </dl>
           <ul className="warnings">
             <li><b>You will own the whole supply.</b> You can sell it or withdraw liquidity at any time, and everyone will see that. Tell people who use your token.</li>

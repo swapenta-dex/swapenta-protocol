@@ -16,7 +16,7 @@ The web app received a limited check: slippage limits, token approvals, security
 | Check | Expected | Actual | Result | Date |
 |---|---|---|---|---|
 | Contract tests, with security and fuzz tests | 66 pass | 66 pass | PASS | 31 December 2026 |
-| Tests for the shared code and security scripts | 70 pass | 70 pass | PASS | 31 December 2026 |
+| Tests for the shared code and security scripts | 72 pass | 72 pass | PASS | 31 December 2026 |
 | Deeper fuzz run, 20,000 inputs per fuzz test | No failure | No failure | PASS | 29 December 2026 |
 | Invariants, 200,000 random actions for each of 5 rules | No failure | No failure | PASS | 29 December 2026 |
 | Slither | No unreviewed high or medium result | None. 22 results, with all 7 high and medium ones reviewed | PASS | 31 December 2026 |
@@ -45,6 +45,7 @@ The five rules are: a pool can always cover what it owes, the value of a pool sh
 | Nine pages at four screen widths | No sideways scrolling | None | PASS |
 | Swap, add and remove while the network is down | A clear message, nothing sent | Message shown, nothing sent | PASS |
 | The network stops after each of the three is sent | The app waits, then shows Final when it returns | It waited, then Final. Each ran once | PASS |
+| The network finalizes a different block at the same height | Final is not shown | Not shown, and the app said that the block was replaced | PASS |
 | The network and its backup are both down | An error within 15 seconds | 1.1 s when refused, 10.6 s when silent | PASS |
 
 The outages were simulated in the browser. They did not happen on the live network.
