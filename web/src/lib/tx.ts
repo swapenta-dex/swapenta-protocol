@@ -2,8 +2,8 @@
 import { useCallback, useRef, useState } from "react";
 import { encodeFunctionData, erc20Abi, numberToHex, type Abi, type Address, type Hex, type TransactionReceipt } from "viem";
 import { getConnection, getConnectorClient, getPublicClient, switchChain } from "wagmi/actions";
-import { finality, blocksToFinal } from "@repo/lib/finality.mjs";
-import { REJECTED, receiptRejected, isStale, needsSwitch } from "@repo/lib/txstate.mjs";
+import { finality } from "@repo/lib/finality.mjs";
+import { REJECTED, receiptRejected, isStale, needsSwitch, blockSnapshot } from "@repo/lib/txstate.mjs";
 import { config } from "./wagmi";
 import { chain } from "./network";
 import { explain, isOutage } from "./errors";
@@ -129,23 +129,17 @@ export function useTx() {
         onExecuted?.(receipt);
         refresh();
         for (let i = 0; i < 600 && !isStale(id, run.current); i++) {
-          // Both answers come only from the network's own RPC. The backup is never asked for blocks.
+          // One snapshot, both heights from the network's own RPC. `latest` is read with getBlock
+          // (blockTag "latest"), not getBlockNumber, because eth_getBlockByNumber is barred from
+          // backups while eth_blockNumber is not — so both figures come from the same chain and round.
           const [tip, last] = await Promise.all([
-            reader.getBlockNumber().catch(() => null),
+            reader.getBlock({ blockTag: "latest" }).catch(() => null),
             reader.getBlock({ blockTag: "finalized" }).catch(() => null),
           ]);
           const block = last && last.number >= receipt.blockNumber ? await reader.getBlock({ blockNumber: receipt.blockNumber }).catch(() => null) : null;
-          const left = blocksToFinal(receipt.blockNumber, last?.number ?? null);
-          // Display is best-effort and sticky: only overwrite a figure when this round actually read it,
-          // so a failed round (an outage) keeps the last good values instead of flashing to zero or blank.
-          // `latest` may be served by a backup RPC, so ignore a tip below our own inclusion block (a wrong chain).
-          const fresh: Partial<TxState> = {};
-          if (tip !== null && tip >= receipt.blockNumber) fresh.latest = Number(tip);
-          if (last) {
-            fresh.final = Number(last.number);
-            if (left !== null) fresh.blocksLeft = Number(left);
-          }
-          show(fresh);
+          // Update both figures together or neither: a failed round keeps the last consistent pair.
+          const snap = blockSnapshot(tip?.number ?? null, last?.number ?? null, receipt.blockNumber);
+          if (snap) show(snap);
           const state = finality(receipt, last?.number, block);
           if (state === "final") {
             show({ done: 5, message: "Final. This can no longer be reversed.", blocksLeft: 0 });

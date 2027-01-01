@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BaseError, HttpRequestError, TimeoutError, ContractFunctionRevertedError, UserRejectedRequestError } from "viem";
-import { REJECTED, receiptRejected, historyState, isStale, needsSwitch, isOutage } from "../lib/txstate.mjs";
+import { REJECTED, receiptRejected, historyState, isStale, needsSwitch, isOutage, blockSnapshot } from "../lib/txstate.mjs";
 
 // Scenario 2 — reverted transactions: a mined receipt that did not succeed is a failure.
 test("a reverted receipt is treated as failed, a successful one is not", () => {
@@ -49,4 +49,22 @@ test("HTTP and timeout errors are outages; wallet and contract errors are not", 
   assert.equal(isOutage(new ContractFunctionRevertedError({ abi: [], functionName: "swap", message: "revert" })), false);
   assert.equal(isOutage(new Error("plain")), false);
   assert.equal(isOutage(null), false);
+});
+
+// Regression — the finalized block must never be shown above the latest block, and both
+// come from one round. (A panel once showed Final #278,010 above Latest #278,005 because
+// `latest` was read with eth_blockNumber, which a backup RPC on another chain could answer,
+// while `final` came from the primary. Both are now read with getBlock from the same RPC.)
+test("block snapshot: finalized is never displayed above latest", () => {
+  // normal: latest ahead of finalized
+  assert.deepEqual(blockSnapshot(278_005n, 277_999n, 277_990n), { latest: 278005, final: 277999, blocksLeft: 0 });
+  // inclusion above finalized -> blocks still to go
+  assert.deepEqual(blockSnapshot(278_005n, 277_999n, 278_002n), { latest: 278005, final: 277999, blocksLeft: 3 });
+  // the impossible case (final > tip from skew or a stale tip): latest is clamped up, never below final
+  const s = blockSnapshot(278_005n, 278_010n, 278_004n);
+  assert.ok(s.final <= s.latest, "final must not exceed latest");
+  assert.deepEqual(s, { latest: 278010, final: 278010, blocksLeft: 0 });
+  // a failed round (either height missing) yields null, so the UI keeps its last consistent pair
+  assert.equal(blockSnapshot(null, 277_999n, 277_990n), null);
+  assert.equal(blockSnapshot(278_005n, null, 277_990n), null);
 });

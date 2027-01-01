@@ -70,5 +70,9 @@ let reachedFinal=false;
 for(let i=0;i<40;i++){if(/Final\. This can no longer/.test(await panel())){reachedFinal=true;break;}await pg.waitForTimeout(800);}
 await pg.locator(".tx").screenshot({path:"/tmp/outage-recovered.png"});
 ok("After recovery: reaches Final", reachedFinal, (await panel()).slice(0,70));
+const nums=(t)=>{const g=(re)=>{const m=t.replace(/\s+/g," ").match(re);return m?Number(m[1].replace(/,/g,"")):null};return{incl:g(/Included in#([\d,]+)/),latest:g(/Latest block#([\d,]+)/),final:g(/Final block#([\d,]+)/)};};
+const fin=nums(await panel());console.log("final panel nums:",JSON.stringify(fin));
+ok("Final panel: finalized not above latest", fin.latest!==null&&fin.final!==null&&fin.final<=fin.latest, `final ${fin.final} <= latest ${fin.latest}`);
+ok("Final panel: latest not below inclusion", fin.latest!==null&&fin.incl!==null&&fin.latest>=fin.incl, `latest ${fin.latest} >= incl ${fin.incl}`);
 console.log("errors", [...new Set(errs)]);
 await b.close();
