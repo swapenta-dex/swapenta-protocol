@@ -2,7 +2,9 @@
 
 Only changes that were made and checked are listed. Plans are in the [roadmap](ROADMAP.md).
 
-## Not published yet
+## Version 16: About page and charts after the move, 1 January 2027
+
+Live on https://swapenta.com. No contract was added or changed. Version 15 was not published, and its chart fix is part of this version.
 
 ### Added
 
@@ -11,7 +13,7 @@ Only changes that were made and checked are listed. Plans are in the [roadmap](R
 
 ### Fixed
 
-- The chart stopped at the move, so a token looked as if it kept its highest price after people had sold it in its pool. It now continues with the pool's own trades, and the market cap after the move is read from the pool. No contract changed.
+- The chart stopped at the move, so a token looked as if it kept its highest price after people had sold it in its pool. It now continues with the pool's own trades, and the market cap after the move is read from the pool.
 
 ## Version 14: curve chart, 1 January 2027
 

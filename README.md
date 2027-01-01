@@ -5,6 +5,7 @@
 A decentralized exchange and token launchpad on QMS Testnet. It follows each trade until the network can no longer reverse it, and new tokens end in a pool whose liquidity nobody can withdraw.
 
 **Live app:** https://swapenta.com
+**What works and what is planned:** https://swapenta.com/about
 **Updates:** https://x.com/Swapenta
 
 > **Testnet only. Not independently audited.** Tokens here have no value, and the contracts must not be used with real funds. Swapenta is an independent project and is not affiliated with QMS Network. Read the [internal security review](SECURITY-REVIEW.md).
