@@ -1,5 +1,11 @@
 # Changelog
 
+## Not published yet
+
+### Added
+
+- Finality is now shown as a feature. When a swap becomes final, the panel explains that QMS marks it final with a post-quantum signature and that a final block can never be reversed. The About page has a short "Finality you can trust" section, which says plainly that on testnet the finalizer set is still run by QMS Network. No contract changed.
+
 Only changes that were made and checked are listed. Plans are in the [roadmap](ROADMAP.md).
 
 ## Version 17: first pair on the Swap page, 1 January 2027
