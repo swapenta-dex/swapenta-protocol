@@ -2,7 +2,9 @@
 
 Only changes that were made and checked are listed. Plans are in the [roadmap](ROADMAP.md).
 
-## Not published yet
+## Version 14: curve chart, 1 January 2027
+
+Live on https://swapenta.com. No contract was added or changed.
 
 ### Added
 
