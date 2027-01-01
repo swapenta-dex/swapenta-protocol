@@ -17,6 +17,7 @@ import { useSlippage } from "@/lib/settings";
 import { useTx } from "@/lib/tx";
 import { CreatedNotice } from "./CreatedToken";
 import { NotOpen } from "./CreateToken";
+import { CurveChart } from "./CurveChart";
 import { InfoRow } from "./Info";
 import { SlippageButton } from "./Slippage";
 import { Coin } from "./TokenField";
@@ -129,6 +130,7 @@ function Trade({ info, curve }: { info: CreatedInfo; curve: NonNullable<CreatedI
   if (curve.moved) return (
     <div className="stack">
       <Head info={info} />
+      <CurveChart token={token} curve={curve} />
       <section className="card">
         <h2>It moved to its pool</h2>
         <p>The curve reached its goal and is closed for good. All its {Q} and the remaining tokens are in a Swapenta pool, and nobody can withdraw that liquidity.</p>
@@ -142,13 +144,13 @@ function Trade({ info, curve }: { info: CreatedInfo; curve: NonNullable<CreatedI
   return (
     <div className="stack">
       <Head info={info} />
+      <CurveChart token={token} curve={curve} />
       <section className="card">
         <div className="progress-head"><h2>Way to the pool</h2><b className="num">{percent(progress)}</b></div>
         <div className="progress" role="progressbar" aria-label="Way to the pool" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(progress / 100)}><span style={{ width: `${progress / 100}%` }} /></div>
         <p>{amount(curve.reserve, 18)} of {amount(curve.goal, 18)} {Q}. Sales lower it, and fees do not count. This goal was fixed when the token was created.</p>
         <dl className="facts-list">
           <div><dt>Price now</dt><dd>1 {Q} = {price(1 / priceOf(curve))} {token.symbol}</dd></div>
-          <div><dt>Since the start</dt><dd>× {(priceOf(curve) / priceOf({ ...curve, reserve: 0n, sold: 0n })).toFixed(2)}</dd></div>
           <div><dt>Sold so far</dt><dd>{amount(curve.sold, 18)} of 800,000,000</dd></div>
         </dl>
       </section>

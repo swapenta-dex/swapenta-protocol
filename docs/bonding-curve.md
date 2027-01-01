@@ -49,6 +49,14 @@ The owner chose this price on 31 December 2026 so that the faucet is enough to t
 - If the price source stopped, no token could be created. Existing tokens would trade as before.
 - An approval to sell covers only the amount entered.
 
+## The chart
+
+`lib/curve-history.mjs` rebuilds every price from the `Created`, `Bought` and `Sold` events, which the app reads from QMSScan because the public RPC searches only 100 blocks at a time. The number above the chart comes from the chain itself, so it stays right when the explorer is late or off.
+
+- **Market cap** is the price of one token times all 1,000,000,000 tokens. It starts at 6.25 QMS and a token moves to its pool at 100 QMS. With the test price these are $3,125 and $50,000. Nobody could sell all tokens at that price.
+- **The goal and the market cap are different numbers.** The goal of 20 QMS is what buyers have paid in. The market cap is larger because it counts every token.
+- A period without trades has no candle, and a candle opens where the one before it closed.
+
 ## Decisions
 
 - **One contract holds every token's QMS**, with a separate count for each. This is cheaper than one contract per token. The cost is that a mistake would reach all of them.

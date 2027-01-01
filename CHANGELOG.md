@@ -2,6 +2,12 @@
 
 Only changes that were made and checked are listed. Plans are in the [roadmap](ROADMAP.md).
 
+## Not published yet
+
+### Added
+
+- A chart on the page of each curve token: market cap over time as candles of 1 minute to 1 day, the change since launch and over 24 hours, and the latest trades. It is rebuilt from the curve's own events. Dollars use the made-up test price and are labelled as test dollars, and QMS can be shown instead. No contract changed.
+
 ## Version 13: bonding curve, 31 December 2026
 
 Live on https://swapenta.com. Three contracts were added. Nothing that was already deployed changed.

@@ -1,10 +1,11 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { toFunctionSelector, type AbiFunction, type Address, type Hex } from "viem";
+import { pad, toFunctionSelector, type AbiFunction, type Address, type Hex } from "viem";
 import { useConnection, usePublicClient } from "wagmi";
 import { decodeLogs, pricesIn, summarize } from "@repo/lib/activity.mjs";
 import { listedPools, withCreatedPrices } from "@repo/lib/created-tokens.mjs";
+import { curveHistory } from "@repo/lib/curve-history.mjs";
 import { marketOf } from "@repo/lib/markets.mjs";
 import { curveAbi } from "@/generated/abis";
 import { useBlocks, usePools, type Pool } from "./data";
@@ -16,6 +17,9 @@ type RawLog = { address: Address; blockNumber: Hex; timeStamp: Hex; logIndex: He
 type RawTx = { hash: Hex; to: string; blockNumber: string; timeStamp: string; isError: string; methodId: string };
 export type PoolEvent = { type: "Mint" | "Burn" | "Swap" | "ProtocolFeeCollected"; pool: Pool; block: number; time: number; index: number; hash: Hex; tokenIn: string; amountIn: bigint };
 
+export type CurvePoint = { side: "launch" | "buy" | "sell"; time: number; hash: Hex; qms: bigint; tokens: bigint; /** QMS for one token, right after it. */ price: number };
+export type CurveHistory = { points: CurvePoint[]; state: { goal: bigint; reserve: bigint; sold: bigint } };
+
 /** The public RPC only searches 100 blocks at a time, so history comes from the network's explorer. */
 async function ask<T>(params: Record<string, string>): Promise<T[]> {
   const response = await fetch(`${explorerApi}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(10_000) });
@@ -25,10 +29,10 @@ async function ask<T>(params: Record<string, string>): Promise<T[]> {
 }
 
 const PAGE = 1_000;
-async function poolLogs(address: Address): Promise<RawLog[]> {
+async function logsOf(address: Address, only: Record<string, string> = {}): Promise<RawLog[]> {
   const all: RawLog[] = [];
   for (let fromBlock = "0"; all.length < 50 * PAGE; ) {
-    const page = await ask<RawLog>({ module: "logs", action: "getLogs", address, fromBlock, toBlock: "latest" });
+    const page = await ask<RawLog>({ module: "logs", action: "getLogs", address, fromBlock, toBlock: "latest", ...only });
     all.push(...page);
     const next = page.length ? String(Number(page[page.length - 1].blockNumber)) : fromBlock;
     if (page.length < PAGE || next === fromBlock) break;
@@ -45,9 +49,19 @@ export function usePoolEvents() {
     enabled: Boolean(pools.data),
     refetchInterval: 30_000,
     queryFn: async () => {
-      const logs = await Promise.all(pools.data!.map((p) => poolLogs(p.address)));
+      const logs = await Promise.all(pools.data!.map((p) => logsOf(p.address)));
       return decodeLogs(logs.flat(), pools.data!) as PoolEvent[];
     },
+  });
+}
+
+/** Every trade of one token on the curve. Null data means the explorer has not seen its launch yet. */
+export function useCurveHistory(token: Address) {
+  return useQuery({
+    queryKey: ["curve-history", chain.id, token],
+    enabled: Boolean(curve),
+    refetchInterval: 15_000,
+    queryFn: async () => curveHistory(await logsOf(curve!, { topic1: pad(token) }), token) as CurveHistory | null,
   });
 }
 

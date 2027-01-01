@@ -40,3 +40,8 @@ export const units = (value: number) =>
 export const price = (value: number) => value.toLocaleString("en-US", { maximumSignificantDigits: Math.max(5, Math.trunc(Math.abs(value)).toString().length) });
 /** A setting written in dollars, such as "$10,000" or "$0.50". Never used for a market price. */
 export const testDollars = (s: string) => Number(s).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(Number(s)) ? 0 : 2 });
+
+/** A market cap in few characters: 950, 5.2K, 1.35M. */
+export const short = (value: number) => value.toLocaleString("en-US", { notation: "compact", minimumFractionDigits: value < 1_000 && value % 1 ? 2 : 0, maximumFractionDigits: 2 });
+/** A price far below one, written out in full: 0.00000000641. */
+export const tinyPrice = (value: number) => value.toLocaleString("en-US", { maximumSignificantDigits: 4, maximumFractionDigits: 20 });
