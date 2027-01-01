@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { encodeFunctionData, erc20Abi, numberToHex, type Abi, type Address, type Hex, type TransactionReceipt } from "viem";
 import { getConnection, getConnectorClient, getPublicClient, switchChain } from "wagmi/actions";
 import { finality, blocksToFinal } from "@repo/lib/finality.mjs";
+import { REJECTED, receiptRejected, isStale, needsSwitch } from "@repo/lib/txstate.mjs";
 import { config } from "./wagmi";
 import { chain } from "./network";
 import { explain, isOutage } from "./errors";
@@ -75,7 +76,7 @@ async function confirm(hash: Hex) {
       await pause(3_000);
     }
   }
-  if (receipt.status !== "success") throw new Error("The network rejected this transaction. Your tokens were not moved.");
+  if (receiptRejected(receipt)) throw new Error(REJECTED);
   return receipt;
 }
 
@@ -88,7 +89,7 @@ export function useTx() {
     async ({ title, approvals = [], call, onExecuted }: Request): Promise<boolean> => {
       const id = ++run.current;
       const show = (next: Partial<TxState>) =>
-        run.current === id &&
+        !isStale(id, run.current) &&
         setState((s) => {
           const at = next.done !== undefined && next.done !== s!.done ? { ...s!.at, [next.done]: Math.floor(Date.now() / 1000) } : s!.at;
           return { ...s!, ...next, at };
@@ -98,7 +99,7 @@ export function useTx() {
       let hash: Hex | undefined;
       try {
         const reader = getPublicClient(config)!;
-        if (getConnection(config).chainId !== chain.id) await switchChain(config, { chainId: chain.id });
+        if (needsSwitch(getConnection(config).chainId, chain.id)) await switchChain(config, { chainId: chain.id });
         const { account } = await getConnectorClient(config, { chainId: chain.id });
 
         for (const { token, symbol, spender, amount } of approvals) {
@@ -127,7 +128,7 @@ export function useTx() {
         show({ done: 4, message: "Executed. Waiting for the network to make it permanent.", busy: false, inclusion: Number(receipt.blockNumber) });
         onExecuted?.(receipt);
         refresh();
-        for (let i = 0; i < 600 && run.current === id; i++) {
+        for (let i = 0; i < 600 && !isStale(id, run.current); i++) {
           // Both answers come only from the network's own RPC. The backup is never asked for blocks.
           const [tip, last] = await Promise.all([
             reader.getBlockNumber().catch(() => null),
@@ -135,11 +136,16 @@ export function useTx() {
           ]);
           const block = last && last.number >= receipt.blockNumber ? await reader.getBlock({ blockNumber: receipt.blockNumber }).catch(() => null) : null;
           const left = blocksToFinal(receipt.blockNumber, last?.number ?? null);
-          show({
-            latest: tip === null ? undefined : Number(tip),
-            final: last ? Number(last.number) : undefined,
-            blocksLeft: left === null ? undefined : Number(left),
-          });
+          // Display is best-effort and sticky: only overwrite a figure when this round actually read it,
+          // so a failed round (an outage) keeps the last good values instead of flashing to zero or blank.
+          // `latest` may be served by a backup RPC, so ignore a tip below our own inclusion block (a wrong chain).
+          const fresh: Partial<TxState> = {};
+          if (tip !== null && tip >= receipt.blockNumber) fresh.latest = Number(tip);
+          if (last) {
+            fresh.final = Number(last.number);
+            if (left !== null) fresh.blocksLeft = Number(left);
+          }
+          show(fresh);
           const state = finality(receipt, last?.number, block);
           if (state === "final") {
             show({ done: 5, message: "Final. This can no longer be reversed.", blocksLeft: 0 });

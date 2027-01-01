@@ -12,6 +12,7 @@ import { useBlocks, usePools, type Pool } from "./data";
 import { amount } from "./format";
 import { chain, contracts, curve, decimalsOf, explorerApi, isCreated, kit, tokenAt, tokenCreators, tokenPictures, unitOf, type Market } from "./network";
 import { recent } from "./recent";
+import { historyState } from "@repo/lib/txstate.mjs";
 
 type RawLog = { address: Address; blockNumber: Hex; timeStamp: Hex; logIndex: Hex; transactionHash: Hex; data: Hex; topics: (Hex | null)[] };
 type RawTx = { hash: Hex; to: string; blockNumber: string; timeStamp: string; isError: string; methodId: string };
@@ -137,7 +138,7 @@ export function useHistory() {
   });
   const final = Number(blocks.data?.final ?? 0);
   const items = query.data?.map(({ hash, title, time, block, failed }): HistoryItem => ({
-    hash, title, time, state: failed ? "failed" : block === Infinity ? "waiting" : block <= final ? "final" : "executed",
+    hash, title, time, state: historyState({ failed, block, final }),
   }));
   return { items, isError: query.isError || events.isError, isPending: !items };
 }

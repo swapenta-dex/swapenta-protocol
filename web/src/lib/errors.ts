@@ -1,4 +1,5 @@
-import { BaseError, decodeErrorResult, type Hex, ContractFunctionRevertedError, HttpRequestError, InsufficientFundsError, TimeoutError, ResourceUnavailableRpcError, SwitchChainError, UserRejectedRequestError } from "viem";
+import { BaseError, decodeErrorResult, type Hex, ContractFunctionRevertedError, InsufficientFundsError, ResourceUnavailableRpcError, SwitchChainError, UserRejectedRequestError } from "viem";
+import { isOutage } from "@repo/lib/txstate.mjs";
 import { curveAbi, kitAbi, picturesAbi, routerAbi } from "@/generated/abis";
 import { chain, native } from "./network";
 
@@ -33,9 +34,6 @@ const reasons: Record<string, string> = {
   AlreadySeeded: "The first pools are already open.",
 };
 
-/** The network could not be reached. Wallets report their own failures differently, so this is never one of those. */
-export const isOutage = (error: unknown) => error instanceof BaseError && Boolean(error.walk((e) => e instanceof HttpRequestError || e instanceof TimeoutError));
-
 /** The gas estimate also sees trades that wait for the next block, so it can fail after a good dry run. It gives only a code. */
 function nameOf(error: BaseError) {
   const data = (error.walk((e) => typeof (e as { data?: unknown }).data === "string") as { data?: Hex } | null)?.data;
@@ -46,6 +44,8 @@ function nameOf(error: BaseError) {
     return; // a code from some other contract
   }
 }
+
+export { isOutage };
 
 export function explain(error: unknown): string {
   if (error instanceof BaseError) {
