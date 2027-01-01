@@ -4,6 +4,11 @@ Only changes that were made and checked are listed. Plans are in the [roadmap](R
 
 ## Not published yet
 
+### Added
+
+- A label at the top of the home page that says whether QMS Testnet is live. It reads the network: it turns amber when the network does not answer or has made no block for five minutes.
+- An About page: what works today, what is planned and what each planned part needs first.
+
 ### Fixed
 
 - The chart stopped at the move, so a token looked as if it kept its highest price after people had sold it in its pool. It now continues with the pool's own trades, and the market cap after the move is read from the pool. No contract changed.

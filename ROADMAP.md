@@ -77,6 +77,21 @@ Planned next:
 
 Ethereum, BNB Chain, Arbitrum, Base and Polygon are possibilities. None is supported today, and a network is named as supported only after its integration has been tested.
 
+### 6. Toward a complete DeFi platform — Planned
+
+These have no dates, and none may delay the 90-day plan. The app lists them on its [About page](https://swapenta.com/about).
+
+| Part | Needs first |
+|---|---|
+| Limit orders and recurring buys | New contracts, and someone to carry out the orders. They must not be able to take more than the order allows |
+| Charts for every pool | Only work on the app |
+| Best route across exchanges on QMS | Public contracts and terms of the other exchanges |
+| Pool rewards, paid by a project from its own tokens | New contracts and a review by someone who did not write them |
+| Stable pools | A new pool type, and stable assets agreed with the QMS team |
+| Liquidity locks and team vesting | New contracts and the same review |
+| Lending and borrowing | An independent price source, liquidations and an audit. Connecting to a lending app already on QMS comes before building one |
+| Post-quantum signatures for users | Support from QMS and from wallets |
+
 ## Not promised
 
 No mainnet launch, no project token and no reward are promised.

@@ -37,6 +37,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link href="/" className="brand" aria-label="Swapenta home"><img src="/mark.webp" alt="" width={42} height={42} /> <span>Swapenta</span></Link>
         <nav id="menu" aria-label="Main" data-open={open || undefined} onClick={(e) => (e.target as Element).closest("a") && setOpen(false)}>
           {links.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>)}
+          <Link href="/about" className="phone" aria-current={path === "/about" ? "page" : undefined}>About</Link>
           <Link href="/settings" className="phone" aria-current={path === "/settings" ? "page" : undefined}>Settings</Link>
           {faucetUrl && <a href={faucetUrl} target="_blank" rel="noreferrer" className="phone">Get free test {native.symbol}</a>}
           <a href="https://x.com/Swapenta" target="_blank" rel="noreferrer" className="phone">X (Twitter)</a>
@@ -56,6 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <main>{children}</main>
       <footer>
         <p className="footer-links">
+          <Link href="/about">About and roadmap</Link>
           {faucetUrl && <a href={faucetUrl} target="_blank" rel="noreferrer">Get free test {native.symbol}</a>}
           <a href="https://x.com/Swapenta" target="_blank" rel="noreferrer">Follow @Swapenta on X</a>
         </p>

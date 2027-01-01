@@ -10,6 +10,17 @@ export function LiveChain() {
   return <p className="live"><span>Latest block <b className="num">{number(data?.latest)}</b></span><span>Final block <b className="num">{number(data?.final)}</b></span></p>;
 }
 
+const STALLED = 300; // seconds without a new block. QMS Testnet makes one about every 10 seconds
+
+/** Says "live" only while the network answers and is still making blocks. */
+export function NetworkPill() {
+  const blocks = useBlocks();
+  const down = useUnreachable(blocks) || blocks.isError;
+  const stalled = !!blocks.data && blocks.dataUpdatedAt / 1000 - Number(blocks.data.timestamp) > STALLED;
+  const [state, text] = down ? ["down", "is not answering"] : !blocks.data ? ["wait", ""] : stalled ? ["down", "has no new blocks"] : ["live", "live"];
+  return <p className="pill" data-state={state} role="status"><i aria-hidden />{chain.name} {text}</p>;
+}
+
 /** Shown on every page while the network's own RPC does not answer. */
 export function NetworkNotice() {
   const blocks = useBlocks(15_000);
