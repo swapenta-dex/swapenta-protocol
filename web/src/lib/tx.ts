@@ -125,7 +125,7 @@ export function useTx() {
         show({ done: 3, hash, message: "Waiting for the next block" });
 
         let receipt = await confirm(hash);
-        show({ done: 4, message: "Executed. Waiting for the network to make it permanent.", busy: false, inclusion: Number(receipt.blockNumber) });
+        show({ done: 4, message: "Executed. Waiting for the network to make it final.", busy: false, inclusion: Number(receipt.blockNumber) });
         onExecuted?.(receipt);
         refresh();
         for (let i = 0; i < 600 && !isStale(id, run.current); i++) {
@@ -148,7 +148,7 @@ export function useTx() {
           if (state === "moved") {
             show({ done: 3, message: "The network replaced the block. Waiting for your transaction to run again." });
             receipt = await confirm(hash);
-            show({ done: 4, message: "Executed. Waiting for the network to make it permanent." });
+            show({ done: 4, message: "Executed. Waiting for the network to make it final." });
           }
           await pause(3_000);
         }
