@@ -4,6 +4,8 @@
 
 ### Added
 
+- The transaction panel now shows the inclusion block, the latest block and the final block, with a live count of how many blocks remain until yours is finalized, read from the network and not estimated. Each stage carries the time it was reached.
+- A `docs/finality.md` document describing how finality is tracked, where the block numbers come from, and the known limitations.
 - Finality is now shown as a feature. When a swap becomes final, the panel explains that QMS marks it final with a post-quantum signature and that a final block can never be reversed. The About page has a short "Finality you can trust" section, which says plainly that on testnet the finalizer set is still run by QMS Network. No contract changed.
 
 Only changes that were made and checked are listed. Plans are in the [roadmap](ROADMAP.md).

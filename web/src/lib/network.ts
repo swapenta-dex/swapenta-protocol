@@ -75,4 +75,4 @@ export const partners = [unit, native].flatMap((t) => (t ? [t] : []));
 
 export const tokenAt = (address: string) => tokens.find((t) => t.address.toLowerCase() === address.toLowerCase()) ?? imported.get(address.toLowerCase());
 export const tokenBySymbol = (s: string | null) => tokens.find((t) => t.symbol === s);
-export const explorer = (kind: "tx" | "address", id: string) => `${chain.blockExplorers!.default.url}/${kind}/${id}`;
+export const explorer = (kind: "tx" | "address" | "block", id: string | number) => `${chain.blockExplorers!.default.url}/${kind}/${id}`;

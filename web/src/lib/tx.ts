@@ -2,7 +2,7 @@
 import { useCallback, useRef, useState } from "react";
 import { encodeFunctionData, erc20Abi, numberToHex, type Abi, type Address, type Hex, type TransactionReceipt } from "viem";
 import { getConnection, getConnectorClient, getPublicClient, switchChain } from "wagmi/actions";
-import { finality } from "@repo/lib/finality.mjs";
+import { finality, blocksToFinal } from "@repo/lib/finality.mjs";
 import { config } from "./wagmi";
 import { chain } from "./network";
 import { explain, isOutage } from "./errors";
@@ -21,6 +21,16 @@ export type TxState = {
   hash?: Hex;
   error?: string;
   busy: boolean;
+  /** Block the transaction was included in, once known. From the receipt. */
+  inclusion?: number;
+  /** Network's latest block height, refreshed while waiting for finality. */
+  latest?: number;
+  /** Network's last finalized block height (the `finalized` tag). */
+  final?: number;
+  /** Blocks from the inclusion height down to the finalized height; 0 means finalized. */
+  blocksLeft?: number;
+  /** Unix seconds when each stage was first reached, by stage index (1..5). */
+  at?: Record<number, number>;
 };
 type Approval = { token: Address; symbol: string; spender: Address; amount: bigint };
 type Call = { to: Address; abi: Abi | readonly unknown[]; functionName: string; args: readonly unknown[]; value?: bigint; /** For calls that can cost more by the time they run. */ leastGas?: bigint };
@@ -77,8 +87,14 @@ export function useTx() {
   const execute = useCallback(
     async ({ title, approvals = [], call, onExecuted }: Request): Promise<boolean> => {
       const id = ++run.current;
-      const show = (next: Partial<TxState>) => run.current === id && setState((s) => ({ ...s!, ...next }));
-      setState({ title, done: 1, message: "Checking", busy: true });
+      const show = (next: Partial<TxState>) =>
+        run.current === id &&
+        setState((s) => {
+          const at = next.done !== undefined && next.done !== s!.done ? { ...s!.at, [next.done]: Math.floor(Date.now() / 1000) } : s!.at;
+          return { ...s!, ...next, at };
+        });
+      const now = () => Math.floor(Date.now() / 1000);
+      setState({ title, done: 1, message: "Checking", busy: true, at: { 1: now() } });
       let hash: Hex | undefined;
       try {
         const reader = getPublicClient(config)!;
@@ -108,16 +124,25 @@ export function useTx() {
         show({ done: 3, hash, message: "Waiting for the next block" });
 
         let receipt = await confirm(hash);
-        show({ done: 4, message: "Executed. Waiting for the network to make it permanent.", busy: false });
+        show({ done: 4, message: "Executed. Waiting for the network to make it permanent.", busy: false, inclusion: Number(receipt.blockNumber) });
         onExecuted?.(receipt);
         refresh();
         for (let i = 0; i < 600 && run.current === id; i++) {
           // Both answers come only from the network's own RPC. The backup is never asked for blocks.
-          const last = await reader.getBlock({ blockTag: "finalized" }).catch(() => null);
+          const [tip, last] = await Promise.all([
+            reader.getBlockNumber().catch(() => null),
+            reader.getBlock({ blockTag: "finalized" }).catch(() => null),
+          ]);
           const block = last && last.number >= receipt.blockNumber ? await reader.getBlock({ blockNumber: receipt.blockNumber }).catch(() => null) : null;
+          const left = blocksToFinal(receipt.blockNumber, last?.number ?? null);
+          show({
+            latest: tip === null ? undefined : Number(tip),
+            final: last ? Number(last.number) : undefined,
+            blocksLeft: left === null ? undefined : Number(left),
+          });
           const state = finality(receipt, last?.number, block);
           if (state === "final") {
-            show({ done: 5, message: "Final. This can no longer be reversed." });
+            show({ done: 5, message: "Final. This can no longer be reversed.", blocksLeft: 0 });
             break;
           }
           if (state === "moved") {
