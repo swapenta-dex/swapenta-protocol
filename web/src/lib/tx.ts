@@ -142,7 +142,7 @@ export function useTx() {
           if (snap) show(snap);
           const state = finality(receipt, last?.number, block);
           if (state === "final") {
-            show({ done: 5, message: "Final. This can no longer be reversed.", blocksLeft: 0 });
+            show({ done: 5, message: "Final. The network will not roll this back.", blocksLeft: 0 });
             break;
           }
           if (state === "moved") {

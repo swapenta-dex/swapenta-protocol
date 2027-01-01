@@ -9,6 +9,10 @@
 - Automated tests for the transaction states around finality: reverted receipts, history labelling after a refresh, the stale-run guard, the chain-switch decision, and outage classification, plus an integration test that cuts the RPC during the finality wait and confirms the panel stays waiting and recovers to final.
 - Finality is now shown as a feature.
 
+### Changed
+
+- The finality wording no longer promises an absolute guarantee. The panel, the note and the About page now say the network will not roll a finalized block back under QMS's rules, and state that on testnet the finalizer set is run by QMS Network. The awaited Final stage now shows a "Waiting for finality" indicator so it reads as pending rather than missing.
+
 ### Fixed
 
 - The latest and finalized block figures are now read together from the network's own RPC in one snapshot, so the finalized block can never be shown above the latest (an earlier panel could show them inconsistently because the latest height was read with a method a backup RPC could answer). During an RPC outage the panel could also show a misleading "Latest block" read from a backup RPC (for example #0). Block figures are now sticky across a failed round and a latest value below the transaction's own block is ignored. Finality itself was never affected: it is read only from the network's own RPC. When a swap becomes final, the panel explains that QMS marks it final with a post-quantum signature and that a final block can never be reversed. The About page has a short "Finality you can trust" section, which says plainly that on testnet the finalizer set is still run by QMS Network. No contract changed.

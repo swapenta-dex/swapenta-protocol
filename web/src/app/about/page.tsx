@@ -18,7 +18,7 @@ const today: [...Item, href: string][] = [
   ["drop", "Liquidity", "Share 0.25% of each trade in your pool.", "/liquidity"],
   ["launch", "Token launch", "No free tokens for the creator. Liquidity ends up locked.", "/create"],
   ["chart", "Live charts", "Market cap and trades of tokens launched here.", "/curve"],
-  ["final", "Finality", "Know when a trade can no longer be reversed.", "#finality"],
+  ["final", "Finality", "Know when the network treats your trade as final.", "#finality"],
   ["wallet", "Portfolio", "Balances, pool shares and history.", "/portfolio"],
   ["bars", "Analytics", "Activity read from the network.", "/analytics"],
   ["practice", "Perps practice", "Learn with pretend money. No contracts.", "/perps"],
@@ -96,7 +96,7 @@ export default function About() {
 
       <section id="finality">
         <h2>Finality you can trust</h2>
-        <p>Most chains ask you to wait for confirmations and hope a block is not replaced. QMS marks a block as final, and a final block can never be reversed, whatever mining power an attacker gains later.</p>
+        <p>Most chains ask you to wait for confirmations and hope a block is not replaced. QMS instead marks a block as final; under its rules a finalized block is not rolled back, even by an attacker with more mining power. On testnet the finalizer set that provides this is run by QMS Network (below).</p>
         <ul className="rules">
           <li><Icon name="final" /><span>Every swap is followed until it is final, not just included.</span></li>
           <li><Icon name="shield" /><span>Finality is signed with a post-quantum signature (ML-DSA-44) alongside Ed25519, so it holds even against a quantum computer.</span></li>

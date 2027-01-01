@@ -50,7 +50,7 @@ await pg.waitForTimeout(400);
 await pg.locator("main button").filter({hasText:/^Swap$|^Swapping$/}).first().click();
 
 // wait until the tx is Executed and block data is shown (past the point finality polling begins)
-await pg.waitForFunction(()=>{const t=document.querySelector(".tx");return t && /Included in/.test(t.textContent) && !/Final\. This/.test(t.textContent);},null,{timeout:60000});
+await pg.waitForFunction(()=>{const t=document.querySelector(".tx");return t && /Included in/.test(t.textContent) && !/Final\. The network will not roll/.test(t.textContent);},null,{timeout:60000});
 ok("Reached Executed with block data before outage", /Included in/.test(await panel()));
 
 // --- cut the RPC during finality polling ---
@@ -59,7 +59,7 @@ const callsAtCut=rpcCalls;
 await pg.waitForTimeout(13000); // several poll rounds pass with no RPC
 const during=await panel();
 await pg.locator(".tx").screenshot({path:"/tmp/outage-during.png"});
-ok("During outage: not marked Final", !/Final\. This can no longer/.test(during), during.slice(0,70));
+ok("During outage: not marked Final", !/Final\. The network will not roll/.test(during), during.slice(0,70));
 ok("During outage: not marked failed/error", !/rejected|not answering|went wrong|expired/i.test(during) && !(await pg.locator(".tx[data-failed]").count()), during.slice(0,70));
 ok("During outage: still polling (RPC was actually called and refused)", rpcCalls>callsAtCut, `calls +${rpcCalls-callsAtCut}`);
 ok("During outage: Latest block never shows a bogus backup value like #0", !/Latest block\s*#0\b/.test(during.replace(/\s+/g," ")) && !/#0\b/.test(during), during.replace(/\s+/g," ").slice(0,120));
@@ -67,7 +67,7 @@ ok("During outage: Latest block never shows a bogus backup value like #0", !/Lat
 // --- restore the RPC and expect recovery to Final ---
 rpcDown=false;
 let reachedFinal=false;
-for(let i=0;i<40;i++){if(/Final\. This can no longer/.test(await panel())){reachedFinal=true;break;}await pg.waitForTimeout(800);}
+for(let i=0;i<40;i++){if(/Final\. The network will not roll/.test(await panel())){reachedFinal=true;break;}await pg.waitForTimeout(800);}
 await pg.locator(".tx").screenshot({path:"/tmp/outage-recovered.png"});
 ok("After recovery: reaches Final", reachedFinal, (await panel()).slice(0,70));
 const nums=(t)=>{const g=(re)=>{const m=t.replace(/\s+/g," ").match(re);return m?Number(m[1].replace(/,/g,"")):null};return{incl:g(/Included in#([\d,]+)/),latest:g(/Latest block#([\d,]+)/),final:g(/Final block#([\d,]+)/)};};

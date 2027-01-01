@@ -1,13 +1,13 @@
 # Finality tracking
 
-How Swapenta decides, and shows, when a transaction can no longer be reversed on QMS Testnet.
+How Swapenta decides, and shows, when a transaction is final on QMS Testnet.
 
 ## Inclusion is not finality
 
 Two different things:
 
-- **Inclusion** — the transaction is in a block. The block could still be replaced by a reorganization, so inclusion alone does not mean the transaction is permanent.
-- **Finality** — QMS has marked the block final. [QMS's docs](https://docs.qms.finance) state that once a block is finalized, it and all of its ancestors are permanent, whatever mining power an attacker gains later. The finality layer signs with a hybrid signature that combines ML-DSA-44 (a NIST post-quantum algorithm) with Ed25519.
+- **Inclusion** — the transaction is in a block. The block could still be replaced by a reorganization, so inclusion alone does not mean the transaction is final.
+- **Finality** — QMS has marked the block final. [QMS's docs](https://docs.qms.finance) state that once a block is finalized, it and all of its ancestors will not be rolled back, even by an attacker who later gains more mining power. On testnet the finalizer set that provides this is permissioned — run by QMS Network — so the guarantee is only as strong as that set until open staking ships. The finality layer signs with a hybrid signature that combines ML-DSA-44 (a NIST post-quantum algorithm) with Ed25519.
 
 Swapenta follows every transaction past inclusion, all the way to finality.
 

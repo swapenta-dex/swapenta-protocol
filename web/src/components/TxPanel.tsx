@@ -34,7 +34,11 @@ export function TxPanel({ state, onClose }: { state: TxState; onClose: () => voi
             return (
               <li key={stage} data-state={st}>
                 <span>{stage}</span>
-                {state.at?.[i + 1] !== undefined && <time>{clock(state.at[i + 1])}</time>}
+                {state.at?.[i + 1] !== undefined ? (
+                  <time>{clock(state.at[i + 1])}</time>
+                ) : st === "now" && !state.busy ? (
+                  <span className="awaiting">{stage === "Final" ? "Waiting for finality" : "In progress"}</span>
+                ) : null}
               </li>
             );
           })}
@@ -56,7 +60,7 @@ export function TxPanel({ state, onClose }: { state: TxState; onClose: () => voi
           ))}
 
         {final && (
-          <p className="final-note">Marked final by QMS&apos;s post-quantum finality, not by counting confirmations. A finalized block can never be reversed. <a href="/about#finality">How this works</a></p>
+          <p className="final-note">Marked final by QMS&apos;s post-quantum finality layer, not by counting confirmations. Under QMS&apos;s rules a finalized block is not rolled back; on testnet its finalizers are run by QMS Network. <a href="/about#finality">How this works</a></p>
         )}
 
         <p className="tx-actions">
