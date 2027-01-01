@@ -2,6 +2,17 @@
 
 ## Not published yet
 
+No contract was added or changed, and the website is not affected.
+
+### Added
+
+- A [build verification record](docs/build-verification.md): each contract on QMS Testnet compared with the source here, with its address, block, matching commit, build settings and result.
+- A fingerprint of every contract's build, and two scripts that anyone can run. One compares the build with the fingerprint, the other compares the fingerprint with the network and QMSScan. Neither signs or sends anything.
+
+## Version 19: finality in detail, 1 January 2027
+
+Live on https://swapenta.com. No contract was added or changed.
+
 ### Added
 
 - The transaction panel now shows the inclusion block, the latest block and the final block, with a live count of how many blocks remain until yours is finalized, read from the network and not estimated. Each stage carries the time it was reached.

@@ -1,0 +1,798 @@
+{
+  "about": "How the contracts in this repository compile. It says nothing about the code on the network: that comparison is separate. matchingCommit is the last commit that changed the contracts or their build settings. It is not proof that a contract was deployed from that commit. The runtime hash is taken with every constructor value set to zero, at the places listed under immutables.",
+  "schema": 1,
+  "network": "testnet",
+  "matchingCommit": "a3d071fdfdbee886c89a97b34af9ea1e2f6a2e36",
+  "contracts": {
+    "SwapentaFactory": {
+      "source": "src/SwapentaFactory.sol:SwapentaFactory",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 31,
+      "sourceHash": "0x2395e3cfb660d514444fe313a12f8ea31292c7d169c96d95f3690db95aeceb54",
+      "creationBytecodeHash": "0x26ea343f6170b0a1b197d58c069e0cdaaa1999b90c574665413eb6bb1868f795",
+      "creationBytes": 10586,
+      "runtimeBytecodeHash": "0xe0997a7df689af1410dea523fde28abec2d041ba142a1357f874e496b7c956ec",
+      "runtimeBytes": 10373,
+      "immutables": []
+    },
+    "WQMS": {
+      "source": "src/WQMS.sol:WQMS",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 9,
+      "sourceHash": "0xc9417d8b86dc590eb202ba9bd2414fd08a5ce3db350cffbc91471c4e2d839ee9",
+      "creationBytecodeHash": "0xe83f8cee6696744e82597878bf608e735b32a3ecba214fc249ecab360b970cd5",
+      "creationBytes": 2826,
+      "runtimeBytecodeHash": "0x719ceab4279028900938969ad30fcf5965ce113c29c79f6361f06bbf21e16968",
+      "runtimeBytes": 2358,
+      "immutables": []
+    },
+    "SwapentaRouter": {
+      "source": "src/SwapentaRouter.sol:SwapentaRouter",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 35,
+      "sourceHash": "0x040cbd7b4b7e72c6529b96bbfe1f0416f4fc408152b8341196a6846f8bbbfd4f",
+      "creationBytecodeHash": "0x9eba5b0646f93b14c952021c5d8f015252bd0501f66be55abc6fe63c5442df1c",
+      "creationBytes": 7654,
+      "runtimeBytecodeHash": "0xd4ff36a9f9f8f5a678e3fc1dab70e862507331c5f338ec144747e5be609755f2",
+      "runtimeBytes": 7284,
+      "immutables": [
+        [
+          {
+            "start": 140,
+            "length": 32
+          },
+          {
+            "start": 359,
+            "length": 32
+          },
+          {
+            "start": 666,
+            "length": 32
+          },
+          {
+            "start": 728,
+            "length": 32
+          },
+          {
+            "start": 2964,
+            "length": 32
+          },
+          {
+            "start": 3020,
+            "length": 32
+          },
+          {
+            "start": 3511,
+            "length": 32
+          },
+          {
+            "start": 3588,
+            "length": 32
+          },
+          {
+            "start": 4205,
+            "length": 32
+          },
+          {
+            "start": 4388,
+            "length": 32
+          },
+          {
+            "start": 5502,
+            "length": 32
+          },
+          {
+            "start": 5561,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 453,
+            "length": 32
+          },
+          {
+            "start": 2461,
+            "length": 32
+          },
+          {
+            "start": 2623,
+            "length": 32
+          },
+          {
+            "start": 3276,
+            "length": 32
+          }
+        ]
+      ]
+    },
+    "TestTokenKit": {
+      "source": "src/testnet/TestTokenKit.sol:TestTokenKit",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 36,
+      "sourceHash": "0xccc9972f3a63259420dc5e5b2aa3add437606e1fbbf708d1e615a8106a055628",
+      "creationBytecodeHash": "0xf488b9a07c0a22227ff5af1ef5928cbb245beb6451648719a4e615dc26308540",
+      "creationBytes": 6973,
+      "runtimeBytecodeHash": "0xf09c17f281613b27275ff07950667113f6bf5a1db1633b5c7f519897ae27bd53",
+      "runtimeBytes": 3193,
+      "immutables": [
+        [
+          {
+            "start": 186,
+            "length": 32
+          },
+          {
+            "start": 1345,
+            "length": 32
+          },
+          {
+            "start": 1768,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 363,
+            "length": 32
+          },
+          {
+            "start": 1219,
+            "length": 32
+          },
+          {
+            "start": 1711,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 436,
+            "length": 32
+          },
+          {
+            "start": 848,
+            "length": 32
+          },
+          {
+            "start": 1977,
+            "length": 32
+          },
+          {
+            "start": 2083,
+            "length": 32
+          },
+          {
+            "start": 2307,
+            "length": 32
+          },
+          {
+            "start": 2413,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 517,
+            "length": 32
+          },
+          {
+            "start": 1497,
+            "length": 32
+          },
+          {
+            "start": 2127,
+            "length": 32
+          },
+          {
+            "start": 2455,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 568,
+            "length": 32
+          },
+          {
+            "start": 964,
+            "length": 32
+          },
+          {
+            "start": 1611,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 619,
+            "length": 32
+          },
+          {
+            "start": 1089,
+            "length": 32
+          },
+          {
+            "start": 1659,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 670,
+            "length": 32
+          },
+          {
+            "start": 1814,
+            "length": 32
+          },
+          {
+            "start": 2036,
+            "length": 32
+          },
+          {
+            "start": 2366,
+            "length": 32
+          },
+          {
+            "start": 2681,
+            "length": 32
+          }
+        ]
+      ]
+    },
+    "SwapentaTokenCreator": {
+      "source": "src/creator/SwapentaTokenCreator.sol:SwapentaTokenCreator",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 7,
+      "sourceHash": "0x4a506f078526ec31224945611805406918fe769b7adea824d9d292e521c90479",
+      "creationBytecodeHash": "0x99aa15424eb138ff2e738605ccfb7f2e481c8196f3897df9ae402957b897e2d7",
+      "creationBytes": 4635,
+      "runtimeBytecodeHash": "0x4abd31debf4c8038aef036f0d1eb0bf6a66c5cbf4d2dfcf4db717d57aff82459",
+      "runtimeBytes": 4607,
+      "immutables": []
+    },
+    "TestReferencePrice": {
+      "source": "src/launch/TestReferencePrice.sol:TestReferencePrice",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 2,
+      "sourceHash": "0x6e2861aaed9cacbbfecabc892932d6055597dbdb194164c4645e19ee4e0c6121",
+      "creationBytecodeHash": "0x597901b25567927ec86bace7e9244aaebfe4dc7bfd07c765f850e7bb68bcbc81",
+      "creationBytes": 416,
+      "runtimeBytecodeHash": "0xfb9b0d7bb0b2d3b4ac437af08a18c979f5e6c6c3c271291e438374e39bb9da7a",
+      "runtimeBytes": 282,
+      "immutables": [
+        [
+          {
+            "start": 66,
+            "length": 32
+          },
+          {
+            "start": 191,
+            "length": 32
+          }
+        ]
+      ]
+    },
+    "SwapentaCurve": {
+      "source": "src/launch/SwapentaCurve.sol:SwapentaCurve",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 37,
+      "sourceHash": "0x6cec0367cf39bfa60c313b6b49b8bae5d18e28cb69086f6cab9eea79d98fb5d2",
+      "creationBytecodeHash": "0x5f269f5d87c979df5e21f8b66b1a613d4a215b76ada5de312b6c3ff9c668c304",
+      "creationBytes": 12991,
+      "runtimeBytecodeHash": "0x46ced946835870b1f09bda13c59f0c84b59f5cc370d4ae055f701c29f5ee6057",
+      "runtimeBytes": 11981,
+      "immutables": [
+        [
+          {
+            "start": 348,
+            "length": 32
+          },
+          {
+            "start": 3867,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 428,
+            "length": 32
+          },
+          {
+            "start": 1443,
+            "length": 32
+          },
+          {
+            "start": 3004,
+            "length": 32
+          },
+          {
+            "start": 3374,
+            "length": 32
+          },
+          {
+            "start": 5062,
+            "length": 32
+          },
+          {
+            "start": 5302,
+            "length": 32
+          },
+          {
+            "start": 5424,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 804,
+            "length": 32
+          },
+          {
+            "start": 4065,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 1090,
+            "length": 32
+          },
+          {
+            "start": 1409,
+            "length": 32
+          },
+          {
+            "start": 2971,
+            "length": 32
+          },
+          {
+            "start": 3414,
+            "length": 32
+          },
+          {
+            "start": 3667,
+            "length": 32
+          },
+          {
+            "start": 5107,
+            "length": 32
+          }
+        ]
+      ]
+    },
+    "SwapentaTokenPictures": {
+      "source": "src/creator/SwapentaTokenPictures.sol:SwapentaTokenPictures",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 1,
+      "sourceHash": "0x9af94d7974e9e1006736d048151c3f91bbbfcd741f671d652c9941e72ee951fe",
+      "creationBytecodeHash": "0xca670705b881f66fe81d52d5243cb04ff4093867e154bc0a69c4f34b8830a67d",
+      "creationBytes": 2438,
+      "runtimeBytecodeHash": "0x34fa30c15af29e3654fe9b7493d48de080f84fde16b8ae6b98a601accbf97001",
+      "runtimeBytes": 2248,
+      "immutables": [
+        [
+          {
+            "start": 105,
+            "length": 32
+          },
+          {
+            "start": 1139,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 226,
+            "length": 32
+          },
+          {
+            "start": 985,
+            "length": 32
+          }
+        ]
+      ]
+    },
+    "SwapentaPair": {
+      "createdBy": "SwapentaFactory",
+      "source": "src/SwapentaPair.sol:SwapentaPair",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 30,
+      "sourceHash": "0xf6cf83bc5b88b9168e336228ef8dfc5dac9594b8508fd36c265b077edcb4561d",
+      "creationBytecodeHash": "0xef18400a9bf4fc0245b79ab88f58b7902221c63326b4a67de8e40c69a0b4ce45",
+      "creationBytes": 8906,
+      "runtimeBytecodeHash": "0x8ec177c422ee7b044491848d7368ae5d8d3f5715d14760ba3cbc4fef29d113fa",
+      "runtimeBytes": 7643,
+      "immutables": [
+        [
+          {
+            "start": 481,
+            "length": 32
+          },
+          {
+            "start": 1262,
+            "length": 32
+          },
+          {
+            "start": 1702,
+            "length": 32
+          },
+          {
+            "start": 2236,
+            "length": 32
+          },
+          {
+            "start": 2784,
+            "length": 32
+          },
+          {
+            "start": 2932,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 832,
+            "length": 32
+          },
+          {
+            "start": 3100,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 871,
+            "length": 32
+          },
+          {
+            "start": 1309,
+            "length": 32
+          },
+          {
+            "start": 1758,
+            "length": 32
+          },
+          {
+            "start": 2274,
+            "length": 32
+          },
+          {
+            "start": 2836,
+            "length": 32
+          },
+          {
+            "start": 3003,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 3923,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 3965,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 4007,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 4088,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 4128,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 5181,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 5226,
+            "length": 32
+          }
+        ]
+      ]
+    },
+    "CreatedToken": {
+      "createdBy": "SwapentaTokenCreator",
+      "source": "src/creator/CreatedToken.sol:CreatedToken",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 6,
+      "sourceHash": "0xc824ded8750b385cd0a3574aedfa26d18cca0492c83a6c81d896ef430d4ff4d0",
+      "creationBytecodeHash": "0x578dcc1ca60a44d103ec6cfc1e8fb2c43096b674826dd411ae56ab81262dcecd",
+      "creationBytes": 2886,
+      "runtimeBytecodeHash": "0x2c1ef2a2b60f12645652f81ec3801450e6a8f1cd3de5d7ac06da69edfacbb7b9",
+      "runtimeBytes": 1764,
+      "immutables": []
+    },
+    "LaunchToken": {
+      "createdBy": "SwapentaCurve",
+      "source": "src/launch/LaunchToken.sol:LaunchToken",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 7,
+      "sourceHash": "0x683d86ba871c78a29195c113475e1c4d6b2ebbc85f8dafe907562e24c8668789",
+      "creationBytecodeHash": "0x0430cea200b586f56432e11eca136c0111f62a7bdb950778cc4b5662c7e37af0",
+      "creationBytes": 4116,
+      "runtimeBytecodeHash": "0x0ab0607c9cea13f4c321cf62c21c92d9f2256897a91a80cf81feb69b2934292f",
+      "runtimeBytes": 2490,
+      "immutables": [
+        [
+          {
+            "start": 314,
+            "length": 32
+          },
+          {
+            "start": 1495,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 445,
+            "length": 32
+          },
+          {
+            "start": 1318,
+            "length": 32
+          },
+          {
+            "start": 1387,
+            "length": 32
+          },
+          {
+            "start": 1677,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 511,
+            "length": 32
+          },
+          {
+            "start": 1535,
+            "length": 32
+          }
+        ]
+      ]
+    },
+    "TestToken": {
+      "createdBy": "TestTokenKit",
+      "source": "src/testnet/TestTokenKit.sol:TestToken",
+      "compiler": {
+        "version": "0.8.30+commit.73712a01",
+        "evmVersion": "prague",
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "viaIR": false,
+        "metadata": {
+          "bytecodeHash": "ipfs"
+        },
+        "remappings": [
+          "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+          "forge-std/=node_modules/forge-std/src/"
+        ],
+        "libraries": {}
+      },
+      "sourceFiles": 36,
+      "sourceHash": "0xccc9972f3a63259420dc5e5b2aa3add437606e1fbbf708d1e615a8106a055628",
+      "creationBytecodeHash": "0x68e0ac83437258b392b2099b2f12e4455e96968c4f68e9c3d67c0f227492893e",
+      "creationBytes": 2777,
+      "runtimeBytecodeHash": "0x489d0799af8dd111a5156bc203cc72165ae1fd981b7927df8a095c4b29bfaca4",
+      "runtimeBytes": 2043,
+      "immutables": [
+        [
+          {
+            "start": 279,
+            "length": 32
+          }
+        ],
+        [
+          {
+            "start": 326,
+            "length": 32
+          },
+          {
+            "start": 743,
+            "length": 32
+          }
+        ]
+      ]
+    }
+  }
+}

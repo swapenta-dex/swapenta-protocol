@@ -105,7 +105,7 @@ There is no Swapenta server. The site is a set of static files, and the wallet a
 
 ## Contracts
 
-"Source on QMSScan" means the explorer shows verified source code. Every contract below was also compared with this repository, byte for byte apart from constructor values, on 31 December 2026. Repeat it with `npm run check-live`.
+"Source on QMSScan" means the explorer shows verified source code. Every contract below was also compared with this repository, byte for byte apart from constructor values, on 31 December 2026. Repeat it with `npm run check-live`. The [build verification record](docs/build-verification.md) goes further: it also checks the constructor values, and the creation code of the main contracts and the pools.
 
 | Contract | Address | Source on QMSScan |
 |---|---|---|
