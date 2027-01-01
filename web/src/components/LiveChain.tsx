@@ -18,7 +18,7 @@ export function NetworkPill() {
   const down = useUnreachable(blocks) || blocks.isError;
   const stalled = !!blocks.data && blocks.dataUpdatedAt / 1000 - Number(blocks.data.timestamp) > STALLED;
   const [state, text] = down ? ["down", "is not answering"] : !blocks.data ? ["wait", ""] : stalled ? ["down", "has no new blocks"] : ["live", "live"];
-  return <p className="pill" data-state={state} role="status"><i aria-hidden />{chain.name} {text}</p>;
+  return <p className="pill" data-state={state} role="status"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden><path d="M12 2.500 21.500 9.400 17.900 20.600H6.100L2.500 9.400Z" /></svg>{chain.name} {text}</p>;
 }
 
 /** Shown on every page while the network's own RPC does not answer. */
