@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { encodeAbiParameters, encodeEventTopics, parseAbi } from "viem";
 import { priceOf, quoteBuy, quoteSell } from "../lib/curve.mjs";
-import { candles, capAtGoal, curveHistory, marketCap, priceAt } from "../lib/curve-history.mjs";
+import { candles, capAtGoal, curveHistory, marketCap, poolPrice, poolTrades, priceAt } from "../lib/curve-history.mjs";
 
 const Q = 10n ** 18n;
 const [token, other, who] = ["0x1111111111111111111111111111111111115555", "0x2222222222222222222222222222222222225555", "0x3333333333333333333333333333333333333333"];
@@ -91,4 +91,46 @@ test("candles join up and keep the extremes", () => {
 test("the price at a moment is the one the last trade left", () => {
   const points = [{ time: 10, price: 1 }, { time: 20, price: 2 }];
   assert.deepEqual([9, 10, 19, 20, 99].map((t) => priceAt(points, t)), [null, 1, 1, 2, 2]);
+});
+
+const pairAbi = parseAbi([
+  "event Sync(uint112 reserve0, uint112 reserve1)",
+  "event Swap(address indexed sender, address indexed to, address indexed tokenIn, uint256 amountIn, uint256 amountOut, uint256 protocolFee)",
+  "event Mint(address indexed sender, address indexed to, uint256 amount0, uint256 amount1, uint256 liquidity)",
+]);
+const poolLog = (eventName, block, index, values, tokenIn) => {
+  const item = pairAbi.find((x) => x.name === eventName);
+  return {
+    topics: encodeEventTopics({ abi: pairAbi, eventName, args: eventName === "Swap" ? { sender: who, to: who, tokenIn } : eventName === "Mint" ? { sender: who, to: who } : undefined }),
+    data: encodeAbiParameters(item.inputs.filter((i) => !i.indexed), values),
+    blockNumber: `0x${block.toString(16)}`, timeStamp: `0x${(block * 10).toString(16)}`, logIndex: `0x${index.toString(16)}`, transactionHash: `0x${block.toString(16).padStart(64, "0")}`,
+  };
+};
+test("after the move, the pool carries the price on, and a sale there lowers it", () => {
+  const qms = "0x9450eDe6d8b44133db530873928168421996fBCF";
+  for (const first of [true, false]) {
+    const order = (t, q) => (first ? [t, q] : [q, t]);
+    let [t, q] = [200_000_000n * Q, 20n * Q];
+    const logs = [poolLog("Sync", 1, 0, order(t, q)), poolLog("Mint", 1, 1, [...order(t, q), 1n])];
+    const sold = 50_000_000n * Q;
+    const got = (q * sold * 9_970n) / (t * 10_000n + sold * 9_970n);
+    [t, q] = [t + sold - (sold * 5n) / 10_000n, q - got];
+    logs.push(poolLog("Sync", 2, 0, order(t, q)), poolLog("Swap", 2, 1, [sold, got, (sold * 5n) / 10_000n], token));
+    const paid = 3n * Q;
+    const bought = (t * paid * 9_970n) / (q * 10_000n + paid * 9_970n);
+    [t, q] = [t - bought, q + paid - (paid * 5n) / 10_000n];
+    logs.push(poolLog("Sync", 3, 0, order(t, q)), poolLog("Swap", 3, 1, [paid, bought, (paid * 5n) / 10_000n], qms));
+    const [sale, purchase] = poolTrades([...logs, ...logs].reverse(), token, first);
+    assert.deepEqual([sale.side, sale.qms, sale.tokens, purchase.side, purchase.qms, purchase.tokens], ["sell", got, sold, "buy", paid, bought]);
+    assert.ok(sale.price < 1e-7 && purchase.price > sale.price);
+    assert.equal(purchase.price, poolPrice(order(t, q), first));
+    assert.ok(Math.abs(purchase.price / (Number(q) / Number(t)) - 1) < 1e-12);
+  }
+});
+test("the curve's history names the pool only after the move, and nothing after it counts", () => {
+  const { logs, c } = run(9, 10);
+  assert.equal(curveHistory(logs, token).pool, null);
+  const moved = curveHistory([...logs, log("Moved", 9_000, [Q, Q])], token);
+  assert.equal(moved.pool.toLowerCase(), who);
+  assert.deepEqual(moved.state, c);
 });

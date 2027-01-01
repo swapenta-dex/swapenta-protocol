@@ -55,6 +55,7 @@ The owner chose this price on 31 December 2026 so that the faucet is enough to t
 
 - **Market cap** is the price of one token times all 1,000,000,000 tokens. It starts at 6.25 QMS and a token moves to its pool at 100 QMS. With the test price these are $3,125 and $50,000. Nobody could sell all tokens at that price.
 - **The goal and the market cap are different numbers.** The goal of 20 QMS is what buyers have paid in. The market cap is larger because it counts every token.
+- **After the move** the chart continues with the swaps in the token's pool, using the reserves that the pool writes down with each swap. A pool has no lowest price, so a token can fall below its launch price there. Adding or removing liquidity does not change the price and is left out.
 - A period without trades has no candle, and a candle opens where the one before it closed.
 
 ## Decisions

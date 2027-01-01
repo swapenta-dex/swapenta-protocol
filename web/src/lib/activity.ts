@@ -5,7 +5,7 @@ import { pad, toFunctionSelector, type AbiFunction, type Address, type Hex } fro
 import { useConnection, usePublicClient } from "wagmi";
 import { decodeLogs, pricesIn, summarize } from "@repo/lib/activity.mjs";
 import { listedPools, withCreatedPrices } from "@repo/lib/created-tokens.mjs";
-import { curveHistory } from "@repo/lib/curve-history.mjs";
+import { curveHistory, poolTrades } from "@repo/lib/curve-history.mjs";
 import { marketOf } from "@repo/lib/markets.mjs";
 import { curveAbi } from "@/generated/abis";
 import { useBlocks, usePools, type Pool } from "./data";
@@ -17,8 +17,8 @@ type RawLog = { address: Address; blockNumber: Hex; timeStamp: Hex; logIndex: He
 type RawTx = { hash: Hex; to: string; blockNumber: string; timeStamp: string; isError: string; methodId: string };
 export type PoolEvent = { type: "Mint" | "Burn" | "Swap" | "ProtocolFeeCollected"; pool: Pool; block: number; time: number; index: number; hash: Hex; tokenIn: string; amountIn: bigint };
 
-export type CurvePoint = { side: "launch" | "buy" | "sell"; time: number; hash: Hex; qms: bigint; tokens: bigint; /** QMS for one token, right after it. */ price: number };
-export type CurveHistory = { points: CurvePoint[]; state: { goal: bigint; reserve: bigint; sold: bigint } };
+export type CurvePoint = { side: "launch" | "buy" | "sell"; time: number; hash: Hex; qms: bigint; tokens: bigint; /** QMS for one token, right after it. */ price: number; /** Made after the token left its curve. */ inPool?: boolean };
+export type CurveHistory = { points: CurvePoint[]; state: { goal: bigint; reserve: bigint; sold: bigint }; pool: Address | null };
 
 /** The public RPC only searches 100 blocks at a time, so history comes from the network's explorer. */
 async function ask<T>(params: Record<string, string>): Promise<T[]> {
@@ -55,13 +55,21 @@ export function usePoolEvents() {
   });
 }
 
-/** Every trade of one token on the curve. Null data means the explorer has not seen its launch yet. */
+/** Pools keep the lower address as token0. */
+export const isFirst = (token: Address) => token.toLowerCase() < contracts.WQMS.toLowerCase();
+
+/** Every trade of one token, on its curve and then in the pool it moved to. Null data means the explorer has not seen its launch yet. */
 export function useCurveHistory(token: Address) {
   return useQuery({
     queryKey: ["curve-history", chain.id, token],
     enabled: Boolean(curve),
     refetchInterval: 15_000,
-    queryFn: async () => curveHistory(await logsOf(curve!, { topic1: pad(token) }), token) as CurveHistory | null,
+    queryFn: async (): Promise<CurveHistory | null> => {
+      const history = curveHistory(await logsOf(curve!, { topic1: pad(token) }), token) as CurveHistory | null;
+      if (!history?.pool) return history;
+      const later = poolTrades(await logsOf(history.pool), token, isFirst(token)) as CurvePoint[];
+      return { ...history, points: [...history.points, ...later] };
+    },
   });
 }
 

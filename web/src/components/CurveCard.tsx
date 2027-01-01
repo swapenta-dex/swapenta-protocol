@@ -130,7 +130,7 @@ function Trade({ info, curve }: { info: CreatedInfo; curve: NonNullable<CreatedI
   if (curve.moved) return (
     <div className="stack">
       <Head info={info} />
-      <CurveChart token={token} curve={curve} />
+      <CurveChart token={token} curve={curve} pool={info.pools.find((p) => p.partner.native)?.address} />
       <section className="card">
         <h2>It moved to its pool</h2>
         <p>The curve reached its goal and is closed for good. All its {Q} and the remaining tokens are in a Swapenta pool, and nobody can withdraw that liquidity.</p>
