@@ -26,10 +26,13 @@ const GAS_RESERVE = parseEther("0.01"); // kept back so "Use max" leaves enough 
 /** A symbol for listed tokens, an address for created ones. */
 const named = (text: string | null) => tokenBySymbol(text) ?? importedTokens().find((t) => idOf(t) === text?.toLowerCase());
 
+/** The pair that opens when the address names none: QMS with USDC, our deepest QMS pool on 1 January 2027. */
+const firstPartner = (from: Token) => (from.native ? tokenBySymbol("USDC") : from.issuer ? native : undefined);
+
 export function SwapCard() {
   const params = useSearchParams();
   const [from, setFrom] = useState<Token>(() => named(params.get("from")) ?? tokens[0]);
-  const [to, setTo] = useState<Token | undefined>(() => [named(params.get("to")), tokenBySymbol("tUSD"), ...tokens].find((t) => t && t.address !== from.address));
+  const [to, setTo] = useState<Token | undefined>(() => [named(params.get("to")), firstPartner(from), tokenBySymbol("tUSD"), ...tokens].find((t) => t && t.address !== from.address));
   const [text, setText] = useState("");
   const [exact, setExact] = useState<"in" | "out">("in");
   const [accepted, setAccepted] = useState("");

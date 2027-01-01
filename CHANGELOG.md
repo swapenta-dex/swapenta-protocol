@@ -2,6 +2,12 @@
 
 Only changes that were made and checked are listed. Plans are in the [roadmap](ROADMAP.md).
 
+## Not published yet
+
+### Changed
+
+- The Swap page opens with QMS and USDC instead of QMS and tUSD, because that pool now holds the most QMS and a small trade moves its price less. A link that names its tokens works as before. No contract changed.
+
 ## Version 16: About page and charts after the move, 1 January 2027
 
 Live on https://swapenta.com. No contract was added or changed. Version 15 was not published, and its chart fix is part of this version.
