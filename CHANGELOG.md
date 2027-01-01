@@ -11,7 +11,7 @@ No contract was added or changed, and the website is not affected.
 
 ## Version 19: finality in detail, 1 January 2027
 
-Live on https://swapenta.com. No contract was added or changed.
+Live on https://swapenta.com. No contract was added or changed. Cloudflare lists the deployment on 1 January 2027, and the new version was seen on the live site on 2 January.
 
 ### Added
 
