@@ -77,9 +77,10 @@ function VolumeChart({ days, symbol }: { days: Day[]; symbol: string }) {
     <section>
       <h3>Volume per day</h3>
       <p className="readout" aria-live="polite">{shown ? `${date(shown.day)}: ${units(shown.volume)} ${symbol} in ${shown.trades} ${shown.trades === 1 ? "trade" : "trades"}` : `Last 14 days in ${symbol}. Touch a bar for its figure.`}</p>
+      <p className="trend-key"><b data-trend="up">Green</b>: more than the day before. <b data-trend="down">Red</b>: less.</p>
       <div className="bars" onPointerLeave={() => setActive(null)}>
         {days.map((d, i) => (
-          <button key={d.day} data-active={active === i || undefined} aria-label={`${date(d.day)}, ${units(d.volume)} ${symbol}`}
+          <button key={d.day} data-trend={i > 0 && d.volume < days[i - 1].volume ? "down" : "up"} data-active={active === i || undefined} aria-label={`${date(d.day)}, ${units(d.volume)} ${symbol}`}
             onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)} onBlur={() => setActive(null)}>
             {d.volume > 0 && d.volume === top && <span>{units(d.volume)}</span>}
             <i style={{ height: top ? `${Math.max(d.volume ? 2 : 0, (d.volume / top) * 100)}%` : 0 }} />

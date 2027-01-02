@@ -2,12 +2,20 @@
 
 ## Not published yet
 
-No contract was added or changed, and the website is not affected.
+No contract was added or changed. The new design below is not on the live site yet.
 
 ### Added
 
 - A [build verification record](docs/build-verification.md): each contract on QMS Testnet compared with the source here, with its address, block, matching commit, build settings and result.
 - A fingerprint of every contract's build, and two scripts that anyone can run. One compares the build with the fingerprint, the other compares the fingerprint with the network and QMSScan. Neither signs or sends anything.
+- A new home page. Its glass pentagon turns all the way round under a finger or a mouse, and returns to its place. A still picture replaces it when motion is turned off or the device cannot draw 3D. It uses no 3D library, and it stops drawing when it rests.
+- 3D icons and live figures on the home page: the latest block, the final block and the number of open pools, read from the network.
+- The sources of the 3D files, in `brand/home-3d`.
+
+### Changed
+
+- Every page has the new colours, buttons and headings. Headings use the Unbounded font, which is served from our own site.
+- Green now means up, buying and long. Red means down, selling and short. In the volume chart, green is a day with more volume than the day before, and red is a day with less.
 
 ## Version 19: finality in detail, 1 January 2027
 

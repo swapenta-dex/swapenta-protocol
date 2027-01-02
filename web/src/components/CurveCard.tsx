@@ -158,8 +158,8 @@ function Trade({ info, curve }: { info: CreatedInfo; curve: NonNullable<CreatedI
       <section className="panel">
         <header>
           <div className="tabs" role="group" aria-label="Buy or sell">
-            <button aria-pressed={buying} onClick={() => { setMode("buy"); setText(""); }}>Buy</button>
-            <button aria-pressed={!buying} onClick={() => { setMode("sell"); setText(""); }}>Sell</button>
+            <button data-side="buy" aria-pressed={buying} onClick={() => { setMode("buy"); setText(""); }}>Buy</button>
+            <button data-side="sell" aria-pressed={!buying} onClick={() => { setMode("sell"); setText(""); }}>Sell</button>
           </div>
           <SlippageButton />
         </header>
@@ -182,7 +182,7 @@ function Trade({ info, curve }: { info: CreatedInfo; curve: NonNullable<CreatedI
         <label className="consent"><input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} /><span>I understand that the price falls when others sell, and that I can lose most of what I pay.</span></label>
         {risky && <label className="consent"><input type="checkbox" checked={large === largeKey} onChange={(e) => setLarge(e.target.checked ? largeKey : "")} /><span>This trade is large for the curve. I accept a price impact of {percent(quote!.impactBps)}.</span></label>}
         {!connected ? <WalletButton wide /> : (
-          <button className="primary" disabled={Boolean(problem) || !accepted || (risky && large !== largeKey) || tx.state?.busy} onClick={trade}>{tx.state?.busy ? (buying ? "Buying" : "Selling") : (problem ?? (buying ? `Buy ${token.symbol}` : `Sell ${token.symbol}`))}</button>
+          <button className="primary" data-side={mode} disabled={Boolean(problem) || !accepted || (risky && large !== largeKey) || tx.state?.busy} onClick={trade}>{tx.state?.busy ? (buying ? "Buying" : "Selling") : (problem ?? (buying ? `Buy ${token.symbol}` : `Sell ${token.symbol}`))}</button>
         )}
       </section>
       {tx.state && <TxPanel state={tx.state} onClose={tx.reset} />}
