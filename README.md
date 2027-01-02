@@ -16,7 +16,7 @@ A decentralized exchange and token launchpad on QMS Testnet. It follows each tra
 <img src="docs/images/locked.webp" width="30%" alt="A token after its move, with 100% of its pool locked">
 </p>
 
-*The live site on QMS Testnet, 31 December 2026.*
+*Version 20 on QMS Testnet, 2 January 2027.*
 
 ## Shown on the live network
 

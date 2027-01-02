@@ -42,6 +42,15 @@
 - Prices and figures in that picture are examples and are not used. Perps leverage stays at 20x in the demo, not the 50x drawn there, for the reasons in `perps.md`.
 - **Perps demo prices come from CoinGecko** instead of a simulation, requested by the owner on 29 December 2026. Limits are in `perps.md`.
 
+## New design (2 January 2027)
+
+It replaces the look of 29 December. The owner approved it in a preview before it was published.
+
+- The colours: `#141439` for the background, `#332e8a` for cards, `#a99bf7` for the main buttons and `#f4f1ff` for text. `#3dffa2` is kept for the testnet badge.
+- Green means up, buying and long. Red means down, selling and short.
+- The home page shows the blocks and the number of open pools as the network gives them, and the fixed fee. The example figures in the approved picture, and its staking card, are not used: staking does not exist here.
+- The pentagon is drawn with WebGL directly, without a 3D library, to keep the page light on phones.
+
 ## Site version 6 (31 December 2026)
 
 - **Market prices beside pool prices**, requested by the owner. Dollar figures belong to the real coins and are labelled so. Swaps still use pool prices only, which replaces decision 8 for display but not for trading. CoinGecko is asked first and Coinbase if it does not answer.

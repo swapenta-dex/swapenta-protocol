@@ -1,8 +1,8 @@
 # Changelog
 
-## Not published yet
+## Version 20: a new design, 2 January 2027
 
-No contract was added or changed. The new design below is not on the live site yet.
+Live on https://swapenta.com, built from commit `04176a7`. No contract was added or changed. The new version was seen on the live site on 2 January 2027.
 
 ### Added
 
